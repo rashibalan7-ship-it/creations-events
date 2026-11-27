@@ -1,4 +1,38 @@
+# robots.txt for https://creationsbyrashi.in/
+# Optimized for maximum crawlability of public pages/assets and crawl budget efficiency
+
 User-agent: *
 Allow: /
+Allow: /blog.html
+Allow: /blogs/
+Allow: /assets/
+Allow: /data/blogs.json
 
+# Block admin & internal studio interfaces
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /seo-admin.html
+
+# Block legacy duplicate page (canonical is /)
+Disallow: /Creations.html
+
+# Block backups, tooling, dev scripts, docs & archives
+Disallow: /.seo-backups/
+Disallow: /.tools/
+Disallow: /.git/
+Disallow: /.agents/
+Disallow: /creations_by_rashi_5_banners.zip
+Disallow: /serve.ps1
+Disallow: /start-seo-admin.bat
+Disallow: /README.md
+Disallow: /CNAME
+Disallow: /*.zip$
+Disallow: /*.bak$
+Disallow: /*.ps1$
+Disallow: /*.bat$
+
+# Prevent crawl-budget waste on query/tracking parameter variations (?utm_*, ?fbclid, etc.)
+Disallow: /*?
+
+# Sitemap location
 Sitemap: https://creationsbyrashi.in/sitemap.xml
