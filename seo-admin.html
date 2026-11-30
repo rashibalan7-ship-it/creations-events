@@ -1,0 +1,3199 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Creations by Rashi — SEO Admin Panel</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              gold: '#D4AF37',
+              champagne: '#D8C5A5',
+              terracotta: '#B86F5B',
+              charcoal: '#18181B',
+              dark: '#101012',
+              card: '#1F1F23',
+              border: '#2E2E33',
+              hover: '#2A2A30'
+            }
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    /* Custom scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #141416; }
+    ::-webkit-scrollbar-thumb { background: #333338; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #D4AF37; }
+
+    .serp-title:hover { text-decoration: underline; }
+    .badge-optimal { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.3); }
+    .badge-warning { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.3); }
+    .badge-danger { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+
+    /* Transitions */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body class="bg-brand-dark text-zinc-200 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-gold selection:text-black">
+
+  <!-- TOP HEADER BAR -->
+  <header class="border-b border-brand-border bg-brand-charcoal/90 backdrop-blur sticky top-0 z-50 px-4 lg:px-8 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-amber-600/30 to-brand-gold/20 border border-brand-gold/40 flex items-center justify-center shadow-lg">
+        <i data-lucide="sparkles" class="w-5 h-5 text-brand-gold"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-serif text-xl font-bold tracking-wide text-zinc-100">Creations by Rashi</span>
+          <span class="text-[10px] uppercase font-bold tracking-widest px-2 py-0.5 rounded bg-brand-gold/20 text-brand-gold border border-brand-gold/30">SEO Studio</span>
+        </div>
+        <p class="text-xs text-zinc-400">Search Engine Optimization & Metadata Command Center</p>
+      </div>
+    </div>
+
+    <!-- Middle: Page Selector & Server Status -->
+    <div class="flex flex-wrap items-center gap-2 sm:gap-3 bg-brand-card px-3 py-1.5 rounded-lg border border-brand-border">
+      <span class="text-xs text-zinc-400 font-medium flex items-center gap-1.5">
+        <i data-lucide="file-code" class="w-3.5 h-3.5 text-brand-gold"></i> Page:
+      </span>
+      <select id="pageSelect" class="bg-brand-charcoal text-zinc-100 text-xs font-semibold px-2.5 py-1 rounded border border-brand-border focus:border-brand-gold focus:outline-none cursor-pointer">
+        <option value="index.html">index.html (Main Website)</option>
+        <option value="blog.html">blog.html (Blog Hub)</option>
+        <option value="Creations.html">Creations.html (Portfolio / Alt)</option>
+      </select>
+      <div id="serverStatusBadge" class="flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/40">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Local Server Online</span>
+      </div>
+    </div>
+
+    <!-- Right: Quick Actions -->
+    <div class="flex items-center gap-2">
+      <button id="btnViewLive" onclick="openLiveSite()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg text-zinc-300 bg-brand-card hover:bg-brand-hover border border-brand-border transition">
+        <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+        <span>Live Site</span>
+      </button>
+
+      <button id="btnBackups" onclick="openBackupsModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg text-zinc-300 bg-brand-card hover:bg-brand-hover border border-brand-border transition" title="Version History">
+        <i data-lucide="history" class="w-3.5 h-3.5 text-brand-champagne"></i>
+        <span>Backups</span>
+      </button>
+
+      <button id="btnSave" onclick="saveSeoData()" class="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold rounded-lg text-zinc-900 bg-gradient-to-r from-amber-400 to-brand-gold hover:from-amber-300 hover:to-yellow-400 shadow-md transition active:scale-95">
+        <i data-lucide="save" class="w-4 h-4"></i>
+        <span>Save Changes (Ctrl+S)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SERVER OFFLINE BANNER (SHOWN ONLY WHEN LOCAL SERVER DISCONNECTED) -->
+  <div id="serverOfflineBanner" class="hidden bg-amber-500/15 border-b border-amber-500/30 px-4 py-2.5 text-xs text-amber-200 flex flex-wrap items-center justify-between gap-2">
+    <div class="flex items-center gap-2">
+      <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-400 shrink-0"></i>
+      <span><strong>Local Server Disconnected:</strong> Start <strong>start-seo-admin.bat</strong> OR click <strong>Connect Project Folder</strong> to edit &amp; save files directly from your browser.</span>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <button type="button" onclick="connectProjectFolder()" class="px-3 py-1 bg-brand-gold text-zinc-950 font-bold rounded hover:bg-amber-300 transition">
+        Connect Project Folder
+      </button>
+      <button type="button" onclick="checkServerAndLoad()" class="px-3 py-1 bg-zinc-800 text-zinc-200 font-semibold rounded border border-brand-border hover:bg-zinc-700 transition">
+        Reconnect Server
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN WRAPPER: NAVIGATION + WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row">
+
+    <!-- LEFT SIDEBAR NAV -->
+    <aside class="w-full lg:w-64 border-b lg:border-b-0 lg:border-r border-brand-border bg-brand-charcoal/50 p-3 lg:p-4 shrink-0">
+      
+      <!-- Quick Score Pill -->
+      <div class="mb-4 p-3 rounded-xl bg-gradient-to-br from-brand-card to-zinc-900 border border-brand-border flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider block">Page SEO Score</span>
+          <span id="sidebarScoreLabel" class="text-xs font-bold text-emerald-400">Optimized</span>
+        </div>
+        <div class="relative w-11 h-11 flex items-center justify-center">
+          <svg class="w-11 h-11 transform -rotate-90">
+            <circle cx="22" cy="22" r="18" stroke="#2E2E33" stroke-width="4" fill="transparent" />
+            <circle id="sidebarScoreCircle" cx="22" cy="22" r="18" stroke="#10B981" stroke-width="4" fill="transparent" stroke-dasharray="113.1" stroke-dashoffset="15" stroke-linecap="round" class="transition-all duration-700" />
+          </svg>
+          <span id="sidebarScoreVal" class="absolute text-xs font-black text-white">92</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="space-y-1" id="navTabs">
+        <button onclick="switchTab('meta')" data-tab="meta" class="nav-btn active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition text-brand-gold bg-brand-gold/10 border border-brand-gold/20">
+          <i data-lucide="tags" class="w-4 h-4"></i>
+          <span>Meta Title & Desc</span>
+          <span class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-brand-gold/20 text-brand-gold border border-brand-gold/30 font-semibold">Core SEO</span>
+        </button>
+
+        <button onclick="switchTab('blogs')" data-tab="blogs" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="newspaper" class="w-4 h-4 text-brand-gold"></i>
+          <span>Blog Studio & Posts</span>
+          <span id="blogsNavBadge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold">4 Posts</span>
+        </button>
+
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Dashboard & Audit</span>
+        </button>
+
+        <button onclick="switchTab('social')" data-tab="social" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span>Social (OG & Twitter)</span>
+        </button>
+
+        <button onclick="switchTab('schema')" data-tab="schema" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="code-2" class="w-4 h-4"></i>
+          <span>Structured Data (JSON-LD)</span>
+        </button>
+
+        <button onclick="switchTab('images')" data-tab="images" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="image" class="w-4 h-4"></i>
+          <span>Image Alt Tags Audit</span>
+          <span id="navMissingAltBadge" class="ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">29</span>
+        </button>
+
+        <button onclick="switchTab('headings')" data-tab="headings" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="heading" class="w-4 h-4"></i>
+          <span>Headings & Content</span>
+        </button>
+
+        <button onclick="switchTab('technical')" data-tab="technical" class="nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white hover:bg-brand-hover transition">
+          <i data-lucide="bot" class="w-4 h-4"></i>
+          <span>Robots & Sitemap</span>
+        </button>
+      </nav>
+
+      <!-- Bottom Utilities -->
+      <div class="mt-8 pt-4 border-t border-brand-border space-y-2">
+        <button onclick="downloadHtmlCopy()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-brand-card transition">
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Export HTML File</span>
+        </button>
+        <button onclick="copyHeadCode()" class="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 hover:bg-brand-card transition">
+          <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          <span>Copy &lt;head&gt; SEO Code</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CENTER & RIGHT: WORKSPACE CONTENT -->
+    <main class="flex-1 p-4 lg:p-6 grid grid-cols-1 xl:grid-cols-12 gap-6 overflow-y-auto">
+
+      <!-- LEFT 7 COLS: TAB SECTIONS -->
+      <div class="xl:col-span-7 space-y-6">
+
+        <!-- ============================================== -->
+        <!-- TAB 1: DASHBOARD & AUDIT OVERVIEW -->
+        <!-- ============================================== -->
+        <div id="tab-dashboard" class="tab-content space-y-6">
+          <!-- Welcome Banner -->
+          <div class="p-6 rounded-2xl bg-gradient-to-r from-brand-card via-zinc-900 to-brand-charcoal border border-brand-border relative overflow-hidden">
+            <div class="relative z-10 max-w-lg">
+              <span class="text-xs uppercase font-semibold text-brand-gold tracking-widest">Creations by Rashi Event Management</span>
+              <h1 class="font-serif text-2xl lg:text-3xl font-bold text-white mt-1">SEO Health Dashboard</h1>
+              <p class="text-xs text-zinc-400 mt-2 leading-relaxed">
+                Effortlessly manage Google search snippets, social Open Graph banners, Schema.org rich snippets, and image alt descriptions for <span class="text-brand-champagne font-semibold" id="dashCurrentPageName">index.html</span>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Quick Metric Stats Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3.5 rounded-xl bg-brand-card border border-brand-border">
+              <span class="text-[11px] text-zinc-400 font-medium">Title Status</span>
+              <p id="statTitleStatus" class="text-sm font-bold text-emerald-400 mt-1">Optimal</p>
+              <span id="statTitleLen" class="text-[11px] text-zinc-500">56 chars</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-card border border-brand-border">
+              <span class="text-[11px] text-zinc-400 font-medium">Description</span>
+              <p id="statDescStatus" class="text-sm font-bold text-emerald-400 mt-1">Optimal</p>
+              <span id="statDescLen" class="text-[11px] text-zinc-500">148 chars</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-card border border-brand-border">
+              <span class="text-[11px] text-zinc-400 font-medium">Image Alt Tags</span>
+              <p id="statAltCoverage" class="text-sm font-bold text-emerald-400 mt-1">28 / 29 (96%)</p>
+              <span id="statAltMissing" class="text-[11px] text-amber-400">1 missing</span>
+            </div>
+            <div class="p-3.5 rounded-xl bg-brand-card border border-brand-border">
+              <span class="text-[11px] text-zinc-400 font-medium">Structured Data</span>
+              <p id="statSchemaStatus" class="text-sm font-bold text-emerald-400 mt-1">Active</p>
+              <span class="text-[11px] text-zinc-500">EventPlanning</span>
+            </div>
+          </div>
+
+          <!-- Actionable Audit Checklist -->
+          <div class="p-5 rounded-2xl bg-brand-card border border-brand-border space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-zinc-100 flex items-center gap-2">
+                  <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+                  <span>SEO Audit Checklist</span>
+                </h3>
+                <p class="text-xs text-zinc-400 mt-0.5">Real-time validation against Google search quality guidelines</p>
+              </div>
+              <button onclick="recalculateAudit()" class="text-xs text-brand-gold hover:underline flex items-center gap-1">
+                <i data-lucide="refresh-cw" class="w-3 h-3"></i> Re-check
+              </button>
+            </div>
+
+            <div id="auditList" class="space-y-2 text-xs">
+              <!-- Dynamically populated checklist items -->
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 2: META TITLE & DESCRIPTION (CORE FOCUS) -->
+        <!-- ============================================== -->
+        <div id="tab-meta" class="tab-content active space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="tags" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Core Meta Tags</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Edit title, meta description, keywords, canonical link, and indexing directives.</p>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-brand-gold/10 text-brand-gold border border-brand-gold/20 font-semibold">
+                Google SERP Ready
+              </span>
+            </div>
+
+            <!-- 1. META TITLE -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="inputMetaTitle" class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                  <span>Page Title (&lt;title&gt;)</span>
+                  <span class="text-rose-400">*</span>
+                </label>
+                <div class="flex items-center gap-2 text-xs">
+                  <span id="titlePixelWidth" class="text-[11px] text-zinc-400">~0px / 580px</span>
+                  <span id="titleCharCountBadge" class="px-2 py-0.5 rounded text-[11px] font-bold badge-optimal">
+                    0 / 60
+                  </span>
+                </div>
+              </div>
+              <input type="text" id="inputMetaTitle" oninput="onTitleChange()" class="w-full bg-brand-charcoal text-white text-sm px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none transition font-medium" placeholder="e.g. CreationsByRashi | Top Event Management Company in Jaipur">
+              
+              <!-- Title Formula Helper -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-[11px] text-zinc-400 font-medium">Recommended Formulas:</span>
+                <button type="button" onclick="applyTitleFormula(1)" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  CreationsByRashi | Luxury Events Jaipur
+                </button>
+                <button type="button" onclick="applyTitleFormula(2)" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  Wedding Planner & Corporate Events Jaipur | Creations by Rashi
+                </button>
+              </div>
+              <p class="text-[11px] text-zinc-400">Keep titles between 50 to 60 characters to prevent Google truncation.</p>
+            </div>
+
+            <!-- 2. META DESCRIPTION -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="inputMetaDesc" class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                  <span>Meta Description (&lt;meta name="description"&gt;)</span>
+                  <span class="text-rose-400">*</span>
+                </label>
+                <span id="descCharCountBadge" class="px-2 py-0.5 rounded text-[11px] font-bold badge-optimal">
+                  0 / 160
+                </span>
+              </div>
+              <textarea id="inputMetaDesc" oninput="onDescChange()" rows="3" class="w-full bg-brand-charcoal text-white text-sm px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none transition resize-none leading-relaxed" placeholder="Write a captivating summary for Google search results..."></textarea>
+              
+              <!-- Quick Description Snippets -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-[11px] text-zinc-400 font-medium">Quick Templates:</span>
+                <button type="button" onclick="applyDescTemplate(1)" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  Royal Weddings & Corporate (with CTA)
+                </button>
+                <button type="button" onclick="applyDescTemplate(2)" class="text-[11px] px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  Pan-India Bespoke Celebrations
+                </button>
+              </div>
+              <p class="text-[11px] text-zinc-400">Optimal length is 120-160 characters. Include high-intent keywords and a clear call to action.</p>
+            </div>
+
+            <!-- 3. CANONICAL URL & ROBOTS DIRECTIVE -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+              <div class="space-y-1.5">
+                <label for="inputCanonical" class="text-xs font-bold text-zinc-200 flex items-center justify-between">
+                  <span>Canonical URL</span>
+                  <button type="button" onclick="setCanonicalDefault()" class="text-[10px] text-brand-gold hover:underline">Set Default</button>
+                </label>
+                <input type="url" id="inputCanonical" oninput="updateSERPPreview()" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="https://creationsbyrashi.in/">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="selectRobots" class="text-xs font-bold text-zinc-200">Robots Indexing Directive</label>
+                <select id="selectRobots" onchange="updateSERPPreview()" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none cursor-pointer">
+                  <option value="index, follow">index, follow (Standard — recommended)</option>
+                  <option value="noindex, follow">noindex, follow (Hide page, follow links)</option>
+                  <option value="index, nofollow">index, nofollow (Index page, do not follow)</option>
+                  <option value="noindex, nofollow">noindex, nofollow (Completely hide)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 4. KEYWORDS (CHIP TAGS) -->
+            <div class="space-y-2 pt-2 border-t border-brand-border">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-bold text-zinc-200">Meta Keywords</label>
+                <span class="text-[11px] text-zinc-400">Type keyword and hit Enter</span>
+              </div>
+              <div id="keywordsContainer" class="flex flex-wrap items-center gap-1.5 p-2 bg-brand-charcoal rounded-lg border border-brand-border min-h-[46px]">
+                <!-- Dynamic Keyword Chips -->
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="inputNewKeyword" onkeydown="handleKeywordKey(event)" class="flex-1 bg-brand-charcoal text-white text-xs px-3 py-1.5 rounded border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="Add keyword (e.g. wedding planner Jaipur)...">
+                <button type="button" onclick="addKeywordFromInput()" class="px-3 py-1.5 bg-zinc-800 text-xs font-medium text-zinc-200 hover:text-white rounded border border-brand-border">Add</button>
+              </div>
+
+              <!-- Suggested Keywords Bank -->
+              <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                <span class="text-[10px] text-zinc-500 uppercase font-semibold">Suggested:</span>
+                <button type="button" onclick="addSuggestedKeyword('destination wedding Rajasthan')" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 hover:text-brand-gold">+ destination wedding Rajasthan</button>
+                <button type="button" onclick="addSuggestedKeyword('luxury celebrations Jaipur')" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 hover:text-brand-gold">+ luxury celebrations Jaipur</button>
+                <button type="button" onclick="addSuggestedKeyword('corporate event management Jaipur')" class="text-[10px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-300 hover:text-brand-gold">+ corporate event management</button>
+              </div>
+            </div>
+
+            <!-- 5. AUTHOR & THEME COLOR -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-brand-border">
+              <div class="space-y-1.5">
+                <label for="inputAuthor" class="text-xs font-bold text-zinc-200">Author</label>
+                <input type="text" id="inputAuthor" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="Creations by Rashi Event Management">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="inputThemeColor" class="text-xs font-bold text-zinc-200">Theme Color (Browser Header)</label>
+                <div class="flex items-center gap-2">
+                  <input type="color" id="pickerThemeColor" onchange="document.getElementById('inputThemeColor').value = this.value" class="w-8 h-8 rounded bg-transparent border border-brand-border cursor-pointer">
+                  <input type="text" id="inputThemeColor" oninput="document.getElementById('pickerThemeColor').value = this.value" class="flex-1 bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="#F7F4EF">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 3: SOCIAL MEDIA (OPEN GRAPH & TWITTER) -->
+        <!-- ============================================== -->
+        <div id="tab-social" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="share-2" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Social Sharing Metadata</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Control how your website appears when shared on WhatsApp, Facebook, LinkedIn, and Twitter/X.</p>
+              </div>
+              <button onclick="syncFromMeta()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-brand-gold/15 text-brand-gold border border-brand-gold/30 hover:bg-brand-gold/25 transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span>Sync from Meta Tags</span>
+              </button>
+            </div>
+
+            <!-- Open Graph Section -->
+            <div class="space-y-4">
+              <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+                <span>Open Graph (Facebook, WhatsApp, LinkedIn)</span>
+              </h3>
+
+              <div class="space-y-1.5">
+                <label for="inputOgTitle" class="text-xs font-semibold text-zinc-200">OG Title</label>
+                <input type="text" id="inputOgTitle" oninput="updateSERPPreview()" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="inputOgDesc" class="text-xs font-semibold text-zinc-200">OG Description</label>
+                <textarea id="inputOgDesc" oninput="updateSERPPreview()" rows="2" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none resize-none"></textarea>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="inputOgImage" class="text-xs font-semibold text-zinc-200 flex items-center justify-between">
+                  <span>OG Image URL (1200 x 630 recommended)</span>
+                  <span class="text-[10px] text-zinc-400">Shown in social cards</span>
+                </label>
+                <div class="flex items-center gap-2">
+                  <input type="text" id="inputOgImage" oninput="updateSERPPreview()" class="flex-1 bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="https://creationsbyrashi.in/assets/creations-logo.jpg">
+                  <select onchange="if(this.value){document.getElementById('inputOgImage').value=this.value; updateSERPPreview();}" class="bg-brand-charcoal text-xs text-zinc-300 px-2.5 py-2 rounded-lg border border-brand-border cursor-pointer">
+                    <option value="">Asset Presets...</option>
+                    <option value="https://creationsbyrashi.in/assets/creations-logo.jpg">creations-logo.jpg</option>
+                    <option value="https://creationsbyrashi.in/assets/royal-heritage-mandap.jpg">royal-heritage-mandap.jpg</option>
+                    <option value="https://creationsbyrashi.in/assets/royal-indian-wedding.jpg">royal-indian-wedding.jpg</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- Twitter Card Section -->
+            <div class="space-y-4 pt-4 border-t border-brand-border">
+              <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                <span>Twitter / X Card</span>
+              </h3>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="space-y-1.5">
+                  <label for="selectTwitterCard" class="text-xs font-semibold text-zinc-200">Card Type</label>
+                  <select id="selectTwitterCard" onchange="updateSERPPreview()" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none cursor-pointer">
+                    <option value="summary_large_image">summary_large_image (Large banner — recommended)</option>
+                    <option value="summary">summary (Small thumbnail)</option>
+                  </select>
+                </div>
+                <div class="space-y-1.5">
+                  <label for="inputTwitterTitle" class="text-xs font-semibold text-zinc-200">Twitter Title</label>
+                  <input type="text" id="inputTwitterTitle" oninput="updateSERPPreview()" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <label for="inputTwitterDesc" class="text-xs font-semibold text-zinc-200">Twitter Description</label>
+                <textarea id="inputTwitterDesc" oninput="updateSERPPreview()" rows="2" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none resize-none"></textarea>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 4: STRUCTURED DATA (SCHEMA.ORG JSON-LD) -->
+        <!-- ============================================== -->
+        <div id="tab-schema" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="code-2" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Structured Data / JSON-LD</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Generate rich snippets for Google (EventPlanningService, LocalBusiness, FAQ).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="formatSchemaJson()" class="px-2.5 py-1 text-xs font-medium rounded bg-zinc-800 text-zinc-200 hover:text-white border border-brand-border">
+                  Format JSON
+                </button>
+                <a href="https://search.google.com/test/rich-results" target="_blank" class="px-2.5 py-1 text-xs font-medium rounded bg-brand-gold/15 text-brand-gold hover:bg-brand-gold/25 border border-brand-gold/30 flex items-center gap-1">
+                  <span>Google Validator</span>
+                  <i data-lucide="external-link" class="w-3 h-3"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Schema Visual Generator Presets -->
+            <div class="space-y-3">
+              <span class="text-xs font-bold text-zinc-300">Quick Generator Presets:</span>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <button type="button" onclick="loadSchemaTemplate('eventService')" class="p-3 text-left rounded-xl bg-brand-charcoal border border-brand-border hover:border-brand-gold/50 transition">
+                  <span class="text-xs font-bold text-brand-gold block">EventPlanningService</span>
+                  <span class="text-[11px] text-zinc-400 mt-1 block">Luxury Wedding & Event agency profile</span>
+                </button>
+                <button type="button" onclick="loadSchemaTemplate('localBusiness')" class="p-3 text-left rounded-xl bg-brand-charcoal border border-brand-border hover:border-brand-gold/50 transition">
+                  <span class="text-xs font-bold text-zinc-200 block">LocalBusiness</span>
+                  <span class="text-[11px] text-zinc-400 mt-1 block">Jaipur address, phone, price range</span>
+                </button>
+                <button type="button" onclick="loadSchemaTemplate('faq')" class="p-3 text-left rounded-xl bg-brand-charcoal border border-brand-border hover:border-brand-gold/50 transition">
+                  <span class="text-xs font-bold text-zinc-200 block">FAQPage</span>
+                  <span class="text-[11px] text-zinc-400 mt-1 block">Expandable Q&A in Google Search</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Raw JSON-LD Code Editor -->
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <label for="textareaSchema" class="text-xs font-bold text-zinc-200 flex items-center gap-2">
+                  <span>JSON-LD Payload (&lt;script type="application/ld+json"&gt;)</span>
+                </label>
+                <span id="schemaValidationBadge" class="text-[11px] px-2 py-0.5 rounded font-semibold badge-optimal">
+                  Valid JSON
+                </span>
+              </div>
+              <textarea id="textareaSchema" oninput="validateSchemaLive()" rows="12" class="w-full bg-brand-charcoal text-amber-200/90 font-mono text-xs p-3.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none resize-y leading-relaxed" spellcheck="false"></textarea>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 5: IMAGE ALT TAGS & MEDIA AUDIT -->
+        <!-- ============================================== -->
+        <div id="tab-images" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="image" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Image Alt Tags & Media Audit</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Ensure all website images have descriptive alt text for Google Image Search and accessibility.</p>
+              </div>
+
+              <!-- Filter Pills -->
+              <div class="flex items-center gap-1.5 bg-brand-charcoal p-1 rounded-lg border border-brand-border text-xs">
+                <button type="button" onclick="filterImages('all')" id="btnImgFilterAll" class="px-2.5 py-1 rounded bg-brand-card font-semibold text-brand-gold">All (<span id="countImgAll">0</span>)</button>
+                <button type="button" onclick="filterImages('missing')" id="btnImgFilterMissing" class="px-2.5 py-1 rounded text-zinc-400 hover:text-white">Missing (<span id="countImgMissing">0</span>)</button>
+                <button type="button" onclick="filterImages('optimized')" id="btnImgFilterOptimized" class="px-2.5 py-1 rounded text-zinc-400 hover:text-white">Optimized (<span id="countImgOptimized">0</span>)</button>
+              </div>
+            </div>
+
+            <!-- Image List Container -->
+            <div id="imagesAuditList" class="space-y-3 max-h-[550px] overflow-y-auto pr-1">
+              <!-- Dynamically rendered image rows -->
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 6: HEADINGS & ON-PAGE CONTENT -->
+        <!-- ============================================== -->
+        <div id="tab-headings" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="heading" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Headings & Content Hierarchy</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Inspect H1, H2, H3 hierarchy, word count, and reading time.</p>
+              </div>
+              <div id="h1AuditStatusPill" class="text-xs px-2.5 py-1 rounded-full badge-optimal font-bold">
+                1 H1 Found (Pass)
+              </div>
+            </div>
+
+            <!-- Content Stats -->
+            <div class="grid grid-cols-3 gap-3">
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400">Total Words</span>
+                <p id="contentWordCount" class="text-base font-bold text-white mt-0.5">0</p>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400">Reading Time</span>
+                <p id="contentReadingTime" class="text-base font-bold text-white mt-0.5">~0 min</p>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400">Headings Count</span>
+                <p id="contentHeadingTotal" class="text-base font-bold text-white mt-0.5">H1: 1 | H2: 0 | H3: 0</p>
+              </div>
+            </div>
+
+            <!-- Heading Tree -->
+            <div class="space-y-2">
+              <span class="text-xs font-bold text-zinc-300">Heading Outline:</span>
+              <div id="headingsOutlineTree" class="space-y-1.5 p-3.5 bg-brand-charcoal rounded-xl border border-brand-border max-h-80 overflow-y-auto text-xs">
+                <!-- Dynamically rendered heading hierarchy -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 7: ROBOTS.TXT & SITEMAP.XML SUITE -->
+        <!-- ============================================== -->
+        <div id="tab-technical" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            <div class="flex items-center justify-between border-b border-brand-border pb-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="bot" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Robots.txt & Sitemap.xml Suite</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Manage search engine crawler directives and indexable URL maps.</p>
+              </div>
+            </div>
+
+            <!-- Robots.txt Editor -->
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <label for="textareaRobotsTxt" class="text-xs font-bold text-zinc-200">robots.txt</label>
+                <button type="button" onclick="saveRobotsTxt()" class="px-3 py-1 bg-brand-gold/20 text-brand-gold hover:bg-brand-gold/30 text-xs font-semibold rounded border border-brand-gold/30">
+                  Save robots.txt
+                </button>
+              </div>
+              <textarea id="textareaRobotsTxt" rows="5" class="w-full bg-brand-charcoal text-zinc-200 font-mono text-xs p-3 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none"></textarea>
+            </div>
+
+            <!-- Sitemap.xml Editor -->
+            <div class="space-y-3 pt-4 border-t border-brand-border">
+              <div class="flex items-center justify-between">
+                <label for="textareaSitemapXml" class="text-xs font-bold text-zinc-200">sitemap.xml</label>
+                <div class="flex items-center gap-2">
+                  <button type="button" onclick="updateSitemapDatesToToday()" class="px-2.5 py-1 bg-zinc-800 text-zinc-300 hover:text-white text-xs rounded border border-brand-border">
+                    Set Dates to Today
+                  </button>
+                  <button type="button" onclick="saveSitemapXml()" class="px-3 py-1 bg-brand-gold/20 text-brand-gold hover:bg-brand-gold/30 text-xs font-semibold rounded border border-brand-gold/30">
+                    Save sitemap.xml
+                  </button>
+                </div>
+              </div>
+              <textarea id="textareaSitemapXml" rows="8" class="w-full bg-brand-charcoal text-zinc-200 font-mono text-xs p-3 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none"></textarea>
+            </div>
+
+            <!-- Robots URL Tester -->
+            <div class="p-4 rounded-xl bg-brand-charcoal border border-brand-border space-y-2">
+              <span class="text-xs font-bold text-zinc-300">Robots.txt Simulator & Path Tester:</span>
+              <div class="flex items-center gap-2">
+                <input type="text" id="testRobotPath" value="/assets/creations-logo.jpg" class="flex-1 bg-brand-card text-white text-xs px-3 py-2 rounded border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="/path-to-test">
+                <button type="button" onclick="testRobotUrl()" class="px-3 py-2 bg-zinc-800 text-xs font-medium text-zinc-200 hover:text-white rounded border border-brand-border">Test URL</button>
+              </div>
+              <p id="robotTestResult" class="text-xs text-emerald-400 font-semibold pt-1">
+                ✓ URL is allowed by robots.txt rules.
+              </p>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ============================================== -->
+        <!-- TAB 8: BLOG CONTENT & ON-PAGE SEO STUDIO      -->
+        <!-- ============================================== -->
+        <div id="tab-blogs" class="tab-content space-y-6">
+          <div class="p-6 rounded-2xl bg-brand-card border border-brand-border space-y-6">
+            
+            <!-- Header bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-brand-border gap-4">
+              <div>
+                <h2 class="text-base font-bold text-white flex items-center gap-2">
+                  <i data-lucide="newspaper" class="w-5 h-5 text-brand-gold"></i>
+                  <span>Blog Content & On-Page SEO Studio</span>
+                </h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Author, optimize, and publish high-ranking luxury event articles with live SEO validation.</p>
+              </div>
+              <button type="button" onclick="openBlogEditor()" class="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-amber-400 to-brand-gold hover:from-amber-300 hover:to-yellow-400 text-zinc-900 rounded-lg text-xs font-bold shadow-md transition active:scale-95 shrink-0">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Add New Blog Post</span>
+              </button>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400 font-medium">Published Posts</span>
+                <p id="statBlogCount" class="text-base font-bold text-brand-gold mt-0.5">3</p>
+                <span class="text-[10px] text-zinc-500">Live in /blogs/</span>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400 font-medium">SEO Readiness</span>
+                <p class="text-base font-bold text-emerald-400 mt-0.5">100%</p>
+                <span class="text-[10px] text-zinc-500">Schema + OpenGraph</span>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400 font-medium">Sitemap Status</span>
+                <p class="text-base font-bold text-emerald-400 mt-0.5">Syndicated</p>
+                <span class="text-[10px] text-zinc-500">sitemap.xml synced</span>
+              </div>
+              <div class="p-3 rounded-xl bg-brand-charcoal border border-brand-border">
+                <span class="text-[11px] text-zinc-400 font-medium">Editorial Hub</span>
+                <p class="text-base font-bold text-zinc-200 mt-0.5">blog.html</p>
+                <a href="blog.html" target="_blank" class="text-[10px] text-brand-champagne hover:underline flex items-center gap-1 mt-0.5">
+                  <span>Visit Journal</span> <i data-lucide="external-link" class="w-2.5 h-2.5"></i>
+                </a>
+              </div>
+            </div>
+
+            <!-- Filter & Search Controls -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+              <div class="relative flex-1">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-2.5"></i>
+                <input type="text" id="adminBlogSearch" oninput="filterAdminBlogs()" placeholder="Search posts by title, keyword, excerpt..." class="w-full bg-brand-charcoal text-xs text-white pl-9 pr-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+              </div>
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0" id="adminCatFilters">
+                <button type="button" onclick="setAdminBlogCategoryFilter('all')" class="admin-cat-pill active px-3 py-1 rounded-md text-[11px] font-semibold bg-brand-gold text-zinc-900 transition" data-cat="all">All</button>
+                <button type="button" onclick="setAdminBlogCategoryFilter('Destination Weddings')" class="admin-cat-pill px-3 py-1 rounded-md text-[11px] font-medium bg-brand-charcoal text-zinc-400 border border-brand-border hover:text-white transition" data-cat="Destination Weddings">Weddings</button>
+                <button type="button" onclick="setAdminBlogCategoryFilter('Corporate Events')" class="admin-cat-pill px-3 py-1 rounded-md text-[11px] font-medium bg-brand-charcoal text-zinc-400 border border-brand-border hover:text-white transition" data-cat="Corporate Events">Corporate</button>
+                <button type="button" onclick="setAdminBlogCategoryFilter('Decor & Styling')" class="admin-cat-pill px-3 py-1 rounded-md text-[11px] font-medium bg-brand-charcoal text-zinc-400 border border-brand-border hover:text-white transition" data-cat="Decor & Styling">Decor</button>
+              </div>
+            </div>
+
+            <!-- Blog Posts List Container -->
+            <div id="blogsAdminContainer" class="space-y-3 pt-2">
+              <div class="text-xs text-zinc-400 p-8 text-center bg-brand-charcoal rounded-xl border border-brand-border">
+                Loading blog posts...
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- RIGHT 5 COLS: STICKY LIVE SERP & SOCIAL PREVIEW -->
+      <div class="xl:col-span-5 space-y-6">
+        <div class="sticky top-20 space-y-6">
+
+          <!-- SERP & SOCIAL PREVIEW CARD -->
+          <div class="p-5 rounded-2xl bg-brand-card border border-brand-border shadow-xl space-y-4">
+            
+            <!-- Preview Format Selector Tabs -->
+            <div class="flex items-center justify-between border-b border-brand-border pb-3">
+              <span class="text-xs font-bold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="eye" class="w-4 h-4 text-brand-gold"></i>
+                <span>Live Search & Social Preview</span>
+              </span>
+              <div class="flex items-center gap-1 bg-brand-charcoal p-1 rounded-lg border border-brand-border text-xs">
+                <button type="button" onclick="switchPreview('google-desktop')" id="prevBtn-google-desktop" class="px-2 py-0.5 rounded bg-brand-card text-brand-gold font-bold">Google (PC)</button>
+                <button type="button" onclick="switchPreview('google-mobile')" id="prevBtn-google-mobile" class="px-2 py-0.5 rounded text-zinc-400 hover:text-white">Mobile</button>
+                <button type="button" onclick="switchPreview('facebook')" id="prevBtn-facebook" class="px-2 py-0.5 rounded text-zinc-400 hover:text-white">Social</button>
+                <button type="button" onclick="switchPreview('twitter')" id="prevBtn-twitter" class="px-2 py-0.5 rounded text-zinc-400 hover:text-white">𝕏 Card</button>
+              </div>
+            </div>
+
+            <!-- PREVIEW: GOOGLE DESKTOP -->
+            <div id="preview-google-desktop" class="preview-mode bg-white text-zinc-900 p-4 rounded-xl shadow-sm space-y-1.5 font-sans border border-zinc-200">
+              <div class="flex items-center gap-2">
+                <div class="w-6 h-6 rounded-full bg-zinc-100 flex items-center justify-center overflow-hidden border border-zinc-200">
+                  <img src="assets/favicon.png" alt="Favicon" class="w-4 h-4 object-contain" onerror="this.src='https://creationsbyrashi.in/assets/favicon.png'">
+                </div>
+                <div>
+                  <p class="text-xs text-zinc-800 font-medium leading-none">Creations by Rashi</p>
+                  <p id="prevGoogleUrl" class="text-[11px] text-zinc-500 leading-none mt-0.5">https://creationsbyrashi.in</p>
+                </div>
+              </div>
+              <h3 id="prevGoogleTitle" class="serp-title text-lg font-medium text-[#1a0dab] hover:text-[#1a0dab] cursor-pointer leading-snug line-clamp-1">
+                CreationsByRashi | Top Event Management Company in Jaipur
+              </h3>
+              <p id="prevGoogleSnippet" class="text-xs text-[#4d5156] leading-relaxed line-clamp-2">
+                Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise. Book a consultation call now.
+              </p>
+            </div>
+
+            <!-- PREVIEW: GOOGLE MOBILE -->
+            <div id="preview-google-mobile" class="preview-mode hidden bg-white text-zinc-900 p-4 rounded-xl shadow-sm space-y-2 font-sans border border-zinc-200 max-w-sm mx-auto">
+              <div class="flex items-center gap-2">
+                <img src="assets/favicon.png" alt="Favicon" class="w-5 h-5 rounded-full object-contain border border-zinc-200" onerror="this.src='https://creationsbyrashi.in/assets/favicon.png'">
+                <div>
+                  <p class="text-xs text-zinc-900 font-bold leading-tight">Creations by Rashi</p>
+                  <p id="prevMobileUrl" class="text-[10px] text-zinc-500 leading-tight">creationsbyrashi.in</p>
+                </div>
+              </div>
+              <h3 id="prevMobileTitle" class="text-base font-semibold text-[#1a0dab] leading-snug line-clamp-2">
+                CreationsByRashi | Top Event Management Company in Jaipur
+              </h3>
+              <p id="prevMobileSnippet" class="text-xs text-[#4d5156] leading-relaxed line-clamp-3">
+                Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise.
+              </p>
+            </div>
+
+            <!-- PREVIEW: FACEBOOK / OPEN GRAPH -->
+            <div id="preview-facebook" class="preview-mode hidden bg-[#242526] text-white rounded-xl overflow-hidden border border-zinc-700 shadow-md">
+              <div class="h-44 bg-zinc-800 relative overflow-hidden">
+                <img id="prevOgImg" src="assets/creations-logo.jpg" alt="Social banner" class="w-full h-full object-cover" onerror="this.src='assets/royal-indian-wedding.jpg'">
+              </div>
+              <div class="p-3 bg-[#242526] space-y-1">
+                <span id="prevOgDomain" class="text-[10px] uppercase tracking-wider text-zinc-400 block font-semibold">CREATIONSBYRASHI.IN</span>
+                <h4 id="prevOgTitle" class="text-sm font-bold text-zinc-100 line-clamp-1">CreationsByRashi | Top Event Management Company</h4>
+                <p id="prevOgSnippet" class="text-xs text-zinc-400 line-clamp-2">Everything from wedding to corporate event management, our team has got you covered...</p>
+              </div>
+            </div>
+
+            <!-- PREVIEW: TWITTER / X -->
+            <div id="preview-twitter" class="preview-mode hidden bg-black text-white rounded-xl overflow-hidden border border-zinc-800 shadow-md">
+              <div class="h-44 bg-zinc-900 relative overflow-hidden">
+                <img id="prevTwitterImg" src="assets/creations-logo.jpg" alt="Twitter banner" class="w-full h-full object-cover" onerror="this.src='assets/royal-heritage-mandap.jpg'">
+              </div>
+              <div class="p-3 bg-zinc-950 space-y-1">
+                <span id="prevTwitterDomain" class="text-[10px] text-zinc-500 block font-medium">creationsbyrashi.in</span>
+                <h4 id="prevTwitterTitle" class="text-sm font-bold text-zinc-100 line-clamp-1">CreationsByRashi | Top Event Management Company</h4>
+                <p id="prevTwitterSnippet" class="text-xs text-zinc-400 line-clamp-2">Everything from wedding to corporate event management, our team has got you covered.</p>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- SEO QUALITY HEALTH BREAKDOWN -->
+          <div class="p-5 rounded-2xl bg-brand-card border border-brand-border space-y-3">
+            <h3 class="text-xs font-bold text-zinc-200 uppercase tracking-wider flex items-center justify-between">
+              <span>Optimization Scorecard</span>
+              <span id="healthScorePercent" class="text-emerald-400 font-extrabold text-sm">94%</span>
+            </h3>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-2 rounded-full bg-zinc-800 overflow-hidden">
+              <div id="healthScoreBar" class="h-full bg-gradient-to-r from-amber-400 to-emerald-400 rounded-full transition-all duration-500" style="width: 94%;"></div>
+            </div>
+
+            <!-- Checks summary list -->
+            <div class="space-y-1.5 pt-2 text-xs">
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Title Length (50-60)</span>
+                <span id="chkTitleScore" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Meta Description (120-160)</span>
+                <span id="chkDescScore" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Single H1 Tag</span>
+                <span id="chkH1Score" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Open Graph Tags</span>
+                <span id="chkOgScore" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> Canonical URL Tag</span>
+                <span id="chkCanonicalScore" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="check" class="w-3.5 h-3.5 text-emerald-400"></i> JSON-LD Schema</span>
+                <span id="chkSchemaScore" class="text-emerald-400 font-semibold">Pass</span>
+              </div>
+              <div class="flex items-center justify-between text-zinc-300">
+                <span class="flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-400"></i> Image Alt Coverage</span>
+                <span id="chkAltScore" class="text-amber-400 font-semibold">96%</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- BLOG ARTICLE & ON-PAGE SEO CREATOR/EDITOR MODAL -->
+  <div id="blogEditorModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+    <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-4xl shadow-2xl p-5 sm:p-7 space-y-5 my-8 max-h-[92vh] flex flex-col overflow-hidden">
+      
+      <!-- Modal Top Bar -->
+      <div class="flex items-center justify-between border-b border-brand-border pb-3 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-brand-gold flex items-center justify-center border border-amber-500/30">
+            <i data-lucide="edit-3" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h3 id="blogEditorModalTitle" class="text-sm sm:text-base font-bold text-white">
+              Create New Blog Article & On-Page SEO
+            </h3>
+            <p class="text-[11px] text-zinc-400">Generates clean static HTML and registers with sitemap.xml automatically</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeBlogEditor()" class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-brand-hover transition" title="Close">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Tabs Switcher -->
+      <div class="flex items-center gap-2 border-b border-brand-border pb-2 shrink-0">
+        <button type="button" id="tabBtnModalContent" onclick="switchBlogModalTab('content')" class="px-4 py-1.5 rounded-lg text-xs font-bold bg-brand-gold text-zinc-950 transition">
+          1. Content, Media & Layout
+        </button>
+        <button type="button" id="tabBtnModalSeo" onclick="switchBlogModalTab('seo')" class="px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-charcoal text-zinc-300 hover:text-white border border-brand-border transition flex items-center gap-1.5">
+          <span>2. On-Page SEO & SERP</span>
+          <span id="modalSeoScorePill" class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-400 font-bold border border-emerald-800/60">Ready</span>
+        </button>
+      </div>
+
+      <!-- Modal Body (Scrollable) -->
+      <div class="flex-1 overflow-y-auto pr-1 space-y-5 text-xs">
+        
+        <!-- ================= MODAL TAB 1: CONTENT ================= -->
+        <div id="modalBlogTabContent" class="space-y-4">
+          
+          <!-- Post Title -->
+          <div class="space-y-1.5">
+            <label class="font-bold text-zinc-200 flex items-center justify-between">
+              <span>Post Title <span class="text-rose-400">*</span></span>
+              <span id="blogTitleCounter" class="text-[11px] text-zinc-400 font-normal">0 chars</span>
+            </label>
+            <input type="text" id="blogInputTitle" oninput="onBlogTitleInput()" class="w-full bg-brand-charcoal text-white text-sm px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none font-medium" placeholder="e.g. 10 Grand Wedding Venues in Rajasthan for a Royal Celebration">
+          </div>
+
+          <!-- Slug & Category -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="font-bold text-zinc-200 flex items-center justify-between">
+                <span>URL Slug</span>
+                <span class="text-[10px] text-brand-gold">blogs/[slug].html</span>
+              </label>
+              <input type="text" id="blogInputSlug" oninput="updateBlogSeoMetrics()" class="w-full bg-brand-charcoal text-zinc-300 text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none font-mono" placeholder="e.g. grand-wedding-venues-rajasthan">
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="font-bold text-zinc-200">Category</label>
+              <select id="blogInputCategory" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none cursor-pointer">
+                <option value="Destination Weddings">Destination Weddings</option>
+                <option value="Corporate Events">Corporate Events</option>
+                <option value="Decor & Styling">Decor & Styling</option>
+                <option value="Milestone Celebrations">Milestone Celebrations</option>
+                <option value="Planning Guides">Planning Guides</option>
+                <option value="Bespoke Experiences">Bespoke Experiences</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Author, Date, Read Time -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="space-y-1.5">
+              <label class="font-bold text-zinc-300">Author Name</label>
+              <input type="text" id="blogInputAuthor" value="Rashi Balan" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-bold text-zinc-300">Author Role</label>
+              <input type="text" id="blogInputAuthorRole" value="Founder & Creative Director" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+            </div>
+            <div class="space-y-1.5">
+              <label class="font-bold text-zinc-300">Publish Date</label>
+              <input type="date" id="blogInputDate" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Featured Image & Alt -->
+          <div class="p-3.5 rounded-xl bg-brand-charcoal/70 border border-brand-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="image" class="w-3.5 h-3.5 text-brand-gold"></i>
+                <span>Featured Image & Alt Description</span>
+              </span>
+              <span class="text-[10px] text-zinc-400">High-resolution banner</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="space-y-1">
+                <label class="text-[11px] text-zinc-400">Image URL</label>
+                <input type="url" id="blogInputImage" oninput="updateBlogImagePreview()" class="w-full bg-brand-card text-white text-xs px-3 py-2 rounded border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="https://images.unsplash.com/...">
+              </div>
+              <div class="space-y-1">
+                <label class="text-[11px] text-zinc-400">Image Alt Tag (SEO Critical)</label>
+                <input type="text" id="blogInputAlt" oninput="updateBlogSeoMetrics()" class="w-full bg-brand-card text-white text-xs px-3 py-2 rounded border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="Descriptive alt text including keywords...">
+              </div>
+            </div>
+
+            <!-- Image Presets -->
+            <div class="pt-1">
+              <span class="text-[10px] text-zinc-400 font-medium block mb-1.5">Curated Luxury Event Presets:</span>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="applyBlogImagePreset(0)" class="text-[10px] px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  🏰 Royal Heritage Palace
+                </button>
+                <button type="button" onclick="applyBlogImagePreset(1)" class="text-[10px] px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  🏛️ Corporate Gala Stage
+                </button>
+                <button type="button" onclick="applyBlogImagePreset(2)" class="text-[10px] px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  🌸 Floral Mandap Scenography
+                </button>
+                <button type="button" onclick="applyBlogImagePreset(3)" class="text-[10px] px-2.5 py-1 rounded bg-zinc-800 text-zinc-300 hover:text-brand-gold hover:bg-zinc-700 transition">
+                  ✨ Candlelight Reception
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Excerpt -->
+          <div class="space-y-1.5">
+            <label class="font-bold text-zinc-200 flex items-center justify-between">
+              <span>Excerpt / Teaser Summary</span>
+              <span class="text-[11px] text-zinc-400">Used for blog listing card & fallback meta description</span>
+            </label>
+            <textarea id="blogInputExcerpt" oninput="onBlogExcerptInput()" rows="2" class="w-full bg-brand-charcoal text-white text-xs px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none resize-none leading-relaxed" placeholder="Write a captivating 2-sentence teaser for this article..."></textarea>
+          </div>
+
+          <!-- Body Content Area -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <label class="font-bold text-zinc-200">Article Content (HTML / Rich Format)</label>
+              <div class="flex items-center gap-3 text-[11px] text-zinc-400">
+                <span id="blogWordCountBadge">0 words</span>
+                <span>&bull;</span>
+                <span id="blogReadTimeBadge">~1 min read</span>
+              </div>
+            </div>
+
+            <!-- Formatting Toolbar -->
+            <div class="flex flex-wrap items-center gap-1 p-1.5 bg-brand-charcoal rounded-lg border border-brand-border">
+              <button type="button" onclick="insertBlogFormat('h2')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold" title="Insert H2 Heading">H2</button>
+              <button type="button" onclick="insertBlogFormat('h3')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold" title="Insert H3 Heading">H3</button>
+              <button type="button" onclick="insertBlogFormat('b')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-bold" title="Bold"><b>B</b></button>
+              <button type="button" onclick="insertBlogFormat('i')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs italic" title="Italic"><i>I</i></button>
+              <button type="button" onclick="insertBlogFormat('quote')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs" title="Quote">Blockquote</button>
+              <button type="button" onclick="insertBlogFormat('ul')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs" title="Bullet List">&bull; List</button>
+              <button type="button" onclick="insertBlogFormat('ol')" class="px-2 py-1 rounded bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs" title="Numbered List">1. List</button>
+              <button type="button" onclick="insertBlogFormat('callout')" class="px-2 py-1 rounded bg-amber-500/20 text-brand-gold hover:bg-amber-500/30 text-xs font-medium" title="Callout Box">Callout</button>
+            </div>
+
+            <textarea id="blogInputContent" oninput="onBlogContentInput()" rows="8" class="w-full bg-brand-charcoal text-white text-xs px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none font-mono leading-relaxed resize-y" placeholder="<h2>Your Heading</h2>&#10;<p>Write your article content here...</p>"></textarea>
+          </div>
+
+        </div>
+
+        <!-- ================= MODAL TAB 2: SEO & SERP ================= -->
+        <div id="modalBlogTabSeo" class="hidden space-y-5">
+          
+          <!-- Focus Keyword -->
+          <div class="p-4 rounded-xl bg-brand-charcoal border border-brand-border space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-zinc-200 flex items-center gap-1.5">
+                <i data-lucide="target" class="w-4 h-4 text-brand-gold"></i>
+                <span>Target Focus Keyword</span>
+              </label>
+              <span class="text-[11px] text-zinc-400">Primary search phrase for this post</span>
+            </div>
+            <input type="text" id="blogInputFocusKeyword" oninput="updateBlogSeoMetrics()" class="w-full bg-brand-card text-white text-xs px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none font-semibold text-brand-gold" placeholder="e.g. destination wedding Rajasthan">
+          </div>
+
+          <!-- On-Page SEO Live Audit Checklist -->
+          <div class="p-4 rounded-xl bg-brand-charcoal border border-brand-border space-y-3">
+            <h4 class="font-bold text-zinc-200 text-xs flex items-center justify-between">
+              <span>On-Page SEO Checklist:</span>
+              <span id="blogSeoScorePercent" class="text-emerald-400 font-bold">100% Score</span>
+            </h4>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]" id="blogAuditItems">
+              <div id="chkPostTitle" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in Blog Title</span>
+              </div>
+              <div id="chkMetaTitle" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in SEO Meta Title</span>
+              </div>
+              <div id="chkMetaDesc" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in Meta Description</span>
+              </div>
+              <div id="chkSlug" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in URL Slug</span>
+              </div>
+              <div id="chkFirstPara" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in First Paragraph</span>
+              </div>
+              <div id="chkHeadingH2" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Keyword in H2 / H3 Subheading</span>
+              </div>
+              <div id="chkAltTag" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Image Alt Description Provided</span>
+              </div>
+              <div id="chkLength" class="flex items-center gap-2 text-emerald-400">
+                <i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i>
+                <span>Content Length >= 300 Words</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- SEO Meta Title -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-zinc-200">SEO Meta Title (&lt;title&gt;)</label>
+              <span id="blogMetaTitleBadge" class="px-2 py-0.5 rounded text-[10px] font-bold badge-optimal">0 / 60</span>
+            </div>
+            <input type="text" id="blogInputMetaTitle" oninput="updateBlogSeoMetrics()" class="w-full bg-brand-charcoal text-white text-xs px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="Target 50-60 chars for Google search snippet">
+            <p class="text-[10px] text-zinc-400">Keep between 50 to 60 characters to prevent Google truncation on desktop and mobile.</p>
+          </div>
+
+          <!-- SEO Meta Description -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label class="font-bold text-zinc-200">SEO Meta Description</label>
+              <span id="blogMetaDescBadge" class="px-2 py-0.5 rounded text-[10px] font-bold badge-optimal">0 / 160</span>
+            </div>
+            <textarea id="blogInputMetaDescription" oninput="updateBlogSeoMetrics()" rows="2" class="w-full bg-brand-charcoal text-white text-xs px-3.5 py-2.5 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none resize-none leading-relaxed" placeholder="Write an engaging 120-160 character summary that compels searchers to click..."></textarea>
+            <p class="text-[10px] text-zinc-400">Optimal length is 120-160 characters. Include your target focus keyword.</p>
+          </div>
+
+          <!-- Canonical & Indexing Directives -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <div class="space-y-1">
+              <label class="font-bold text-zinc-300 text-[11px]">Canonical URL</label>
+              <input type="url" id="blogInputCanonical" class="w-full bg-brand-charcoal text-zinc-300 text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="https://creationsbyrashi.in/blogs/...">
+            </div>
+            <div class="space-y-1">
+              <label class="font-bold text-zinc-300 text-[11px]">Robots Directives</label>
+              <select id="blogSelectRobots" class="w-full bg-brand-charcoal text-white text-xs px-3 py-2 rounded-lg border border-brand-border focus:border-brand-gold focus:outline-none">
+                <option value="index, follow">index, follow (Standard Indexing)</option>
+                <option value="noindex, follow">noindex, follow (Hide from Google)</option>
+              </select>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Modal Footer Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-brand-border shrink-0">
+        <button type="button" onclick="saveBlogPost('draft')" class="w-full sm:w-auto px-4 py-2 rounded-lg bg-zinc-800 text-zinc-300 hover:text-white hover:bg-zinc-700 text-xs font-semibold border border-brand-border transition">
+          Save as Draft
+        </button>
+
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button type="button" onclick="closeBlogEditor()" class="px-4 py-2 rounded-lg bg-transparent text-zinc-400 hover:text-white text-xs font-semibold transition">
+            Cancel
+          </button>
+          <button type="button" id="btnSaveBlogPost" onclick="saveBlogPost('published')" class="px-5 py-2.5 rounded-lg bg-gradient-to-r from-amber-400 to-brand-gold hover:from-amber-300 hover:to-yellow-400 text-zinc-950 text-xs font-bold shadow-md transition active:scale-95 flex items-center gap-2">
+            <i data-lucide="check" class="w-4 h-4"></i>
+            <span>Publish Post & Compile HTML</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- BACKUPS & HISTORY MODAL -->
+  <div id="backupsModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-brand-border rounded-2xl w-full max-w-xl shadow-2xl p-6 space-y-4 max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-brand-border pb-3">
+        <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <i data-lucide="history" class="w-5 h-5 text-brand-gold"></i>
+          <span>Backup & Version History</span>
+        </h3>
+        <button onclick="closeBackupsModal()" class="text-zinc-400 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-zinc-400">
+        Every time you save SEO changes, an automatic safety snapshot is stored in <code class="text-brand-champagne">.seo-backups/</code>. You can restore any past version anytime.
+      </p>
+      
+      <div id="backupsListContainer" class="flex-1 overflow-y-auto space-y-2 pr-1 min-h-[200px]">
+        <!-- Dynamic list of backups -->
+      </div>
+
+      <div class="border-t border-brand-border pt-3 flex items-center justify-between">
+        <span class="text-xs text-zinc-500">Auto-saved before each modification</span>
+        <button onclick="closeBackupsModal()" class="px-4 py-2 bg-zinc-800 text-xs font-semibold text-zinc-200 rounded-lg hover:bg-zinc-700">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- APPLICATION LOGIC SCRIPT -->
+  <script>
+    // State
+    let currentPage = 'index.html';
+    let currentData = null;
+    let keywordsList = [];
+    let imagesList = [];
+    let activeImageFilter = 'all';
+
+    // Server API base URL (defaults to same host or localhost:3000)
+    const API_BASE = window.location.origin.includes('localhost') || window.location.origin.includes('127.0.0.1')
+      ? window.location.origin
+      : 'http://localhost:3000';
+
+    // Initialize on DOM load
+    document.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      initKeyboardShortcuts();
+      await checkServerAndLoad();
+      loadRobotsAndSitemap();
+      await loadBlogsAdmin();
+    });
+
+    // Keyboard shortcut for Ctrl+S
+    function initKeyboardShortcuts() {
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          saveSeoData();
+        }
+      });
+
+      document.getElementById('pageSelect').addEventListener('change', (e) => {
+        currentPage = e.target.value;
+        document.getElementById('dashCurrentPageName').textContent = currentPage;
+        loadPageData(currentPage);
+      });
+    }
+
+    // Check server connection and load data
+    async function checkServerAndLoad() {
+      try {
+        const res = await fetch(`${API_BASE}/api/status`);
+        if (res.ok) {
+          updateServerBadge(true);
+          await loadPagesList();
+          await loadPageData(currentPage);
+          return;
+        }
+      } catch (err) {
+        console.warn('Local API server not responding directly, attempting relative fallback:', err);
+      }
+
+      // If failed, try relative /api/status or show standalone warning
+      try {
+        const res2 = await fetch('/api/status');
+        if (res2.ok) {
+          updateServerBadge(true);
+          await loadPagesList();
+          await loadPageData(currentPage);
+          return;
+        }
+      } catch (e) {}
+
+      updateServerBadge(false);
+      showToast('Running in standalone mode. Use serve.ps1 for live disk auto-saving.', 'warning');
+      loadFallbackPageData();
+    }
+
+    async function loadPagesList() {
+      try {
+        const res = await fetch(`${API_BASE}/api/pages`);
+        const json = await res.json();
+        if (json.success && Array.isArray(json.pages) && json.pages.length > 0) {
+          const select = document.getElementById('pageSelect');
+          select.innerHTML = '';
+
+          const corePages = json.pages.filter(p => !p.fileName.startsWith('blogs/'));
+          const blogPages = json.pages.filter(p => p.fileName.startsWith('blogs/'));
+
+          const coreGroup = document.createElement('optgroup');
+          coreGroup.label = "--- Website Main Pages ---";
+          corePages.forEach(p => {
+            const opt = document.createElement('option');
+            opt.value = p.fileName;
+            const snippet = p.title ? p.title.split('|')[0].trim() : 'Page';
+            opt.textContent = `${p.fileName} (${snippet})`;
+            if (p.fileName === currentPage) opt.selected = true;
+            coreGroup.appendChild(opt);
+          });
+          select.appendChild(coreGroup);
+
+          if (blogPages.length > 0) {
+            const blogGroup = document.createElement('optgroup');
+            blogGroup.label = "--- Blog Articles ---";
+            blogPages.forEach(p => {
+              const opt = document.createElement('option');
+              opt.value = p.fileName;
+              const snippet = p.title ? p.title.split('|')[0].trim() : 'Post';
+              opt.textContent = `${p.fileName.replace('blogs/', '')} (${snippet})`;
+              if (p.fileName === currentPage) opt.selected = true;
+              blogGroup.appendChild(opt);
+            });
+            select.appendChild(blogGroup);
+          }
+        }
+      } catch (e) {
+        console.warn('Could not load pages list:', e);
+      }
+    }
+
+    function updateServerBadge(online) {
+      const badge = document.getElementById('serverStatusBadge');
+      const banner = document.getElementById('serverOfflineBanner');
+      if (online) {
+        if (banner) banner.classList.add('hidden');
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-emerald-950/60 text-emerald-400 border border-emerald-800/40';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>Local Server Online</span>';
+        }
+      } else {
+        if (banner) banner.classList.remove('hidden');
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-rose-950/60 text-rose-400 border border-rose-800/40';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-400"></span><span>Server Offline (Not Saving)</span>';
+        }
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    let projectDirHandle = null;
+
+    async function connectProjectFolder() {
+      if (!window.showDirectoryPicker) {
+        showToast('Your browser does not support direct folder access. Please run start-seo-admin.bat instead.', 'error');
+        return;
+      }
+      try {
+        projectDirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+        const badge = document.getElementById('serverStatusBadge');
+        const banner = document.getElementById('serverOfflineBanner');
+        if (banner) banner.classList.add('hidden');
+        if (badge) {
+          badge.className = 'flex items-center gap-1.5 text-[11px] px-2 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-700/50';
+          badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-amber-400"></span><span>Folder Connected (Direct Save)</span>';
+        }
+        await loadPageFromFolder(currentPage);
+        await loadBlogsFromFolder();
+        showToast('Project folder connected! Changes will save directly to your files.', 'success');
+      } catch (err) {
+        if (err.name !== 'AbortError') {
+          showToast('Could not connect folder: ' + err.message, 'error');
+        }
+      }
+    }
+
+    async function getFileHandleByPath(relPath, create = false) {
+      if (!projectDirHandle) return null;
+      const parts = relPath.split('/').filter(Boolean);
+      let dir = projectDirHandle;
+      for (let i = 0; i < parts.length - 1; i++) {
+        dir = await dir.getDirectoryHandle(parts[i], { create });
+      }
+      return await dir.getFileHandle(parts[parts.length - 1], { create });
+    }
+
+    async function readProjectFile(relPath) {
+      const fh = await getFileHandleByPath(relPath, false);
+      const file = await fh.getFile();
+      return await file.text();
+    }
+
+    async function writeProjectFile(relPath, content) {
+      const fh = await getFileHandleByPath(relPath, true);
+      const writable = await fh.createWritable();
+      await writable.write(content);
+      await writable.close();
+    }
+
+    async function loadPageFromFolder(pageName) {
+      if (!projectDirHandle) return;
+      try {
+        const html = await readProjectFile(pageName);
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        const getMeta = (attr, val) => doc.querySelector(`meta[${attr}="${val}"]`)?.getAttribute('content') || '';
+        const data = {
+          fileName: pageName,
+          title: doc.querySelector('title')?.textContent?.trim() || '',
+          description: getMeta('name', 'description'),
+          keywords: getMeta('name', 'keywords'),
+          canonical: doc.querySelector('link[rel="canonical"]')?.getAttribute('href') || '',
+          robots: getMeta('name', 'robots') || 'index, follow',
+          author: getMeta('name', 'author'),
+          themeColor: getMeta('name', 'theme-color') || '#F7F4EF',
+          og: {
+            title: getMeta('property', 'og:title'),
+            description: getMeta('property', 'og:description'),
+            image: getMeta('property', 'og:image'),
+            url: getMeta('property', 'og:url'),
+            type: getMeta('property', 'og:type') || 'website'
+          },
+          twitter: {
+            card: getMeta('name', 'twitter:card') || 'summary_large_image',
+            title: getMeta('name', 'twitter:title'),
+            description: getMeta('name', 'twitter:description'),
+            image: getMeta('name', 'twitter:image')
+          },
+          schemaJson: doc.querySelector('script[type="application/ld+json"]')?.textContent?.trim() || '',
+          images: Array.from(doc.querySelectorAll('img')).map(img => ({
+            src: img.getAttribute('src') || '',
+            alt: img.getAttribute('alt') || '',
+            hasAlt: Boolean((img.getAttribute('alt') || '').trim())
+          })),
+          h1Count: doc.querySelectorAll('h1').length,
+          h2Count: doc.querySelectorAll('h2').length,
+          h3Count: doc.querySelectorAll('h3').length,
+          headings: Array.from(doc.querySelectorAll('h1,h2,h3')).map(h => ({
+            level: h.tagName.toLowerCase(),
+            text: h.textContent.trim()
+          })),
+          wordCount: (doc.body?.textContent || '').trim().split(/\s+/).filter(Boolean).length,
+          rawHtml: html
+        };
+        currentData = data;
+        populateFormWithData(data);
+        recalculateAudit();
+      } catch (err) {
+        console.warn('Could not read page from folder:', err);
+      }
+    }
+
+    async function loadBlogsFromFolder() {
+      if (!projectDirHandle) return;
+      try {
+        const jsonText = await readProjectFile('data/blogs.json');
+        adminBlogs = JSON.parse(jsonText);
+        renderAdminBlogList(adminBlogs);
+        updateBlogStats();
+      } catch (err) {
+        console.warn('Could not read data/blogs.json from folder:', err);
+      }
+    }
+
+    // ==========================================
+    // BLOG CONTENT & ON-PAGE SEO STUDIO LOGIC
+    // ==========================================
+    let adminBlogs = [];
+    let activeAdminBlogCat = 'all';
+    let editingBlogId = null;
+
+    const BLOG_IMAGE_PRESETS = [
+      {
+        url: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85',
+        alt: 'Royal heritage palace wedding mandap illuminated at dusk in Rajasthan'
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1600&q=85',
+        alt: 'Luxury corporate gala stage with dynamic lighting and keynote amphitheatre'
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1600&q=85',
+        alt: 'Grand wedding mandap draped in cascading white tuberoses and warm amber lanterns'
+      },
+      {
+        url: 'https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=85',
+        alt: 'Luxury outdoor sunset banquet table setting with fairy lights and fine glassware'
+      }
+    ];
+
+    async function loadBlogsAdmin() {
+      try {
+        const res = await fetch(`${API_BASE}/api/blogs`);
+        if (res.ok) {
+          const json = await res.json();
+          const raw = json.blogs;
+          const list = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.value) ? raw.value : []);
+          if (json.success && list.length > 0) {
+            adminBlogs = list;
+            renderAdminBlogList(adminBlogs);
+            updateBlogStats();
+            return;
+          }
+        }
+      } catch (e) {
+        console.warn('API /api/blogs not reachable, loading fallback data/blogs.json:', e);
+      }
+
+      try {
+        const res2 = await fetch('data/blogs.json');
+        if (res2.ok) {
+          adminBlogs = await res2.json();
+          renderAdminBlogList(adminBlogs);
+          updateBlogStats();
+          return;
+        }
+      } catch (e) {}
+
+      // Hardcoded fallback if offline
+      adminBlogs = [
+        {
+          id: 'blog-1',
+          slug: 'royal-destination-wedding-venues-rajasthan',
+          title: '10 Most Majestic Heritage Palaces in Rajasthan for a Royal Destination Wedding',
+          excerpt: "From Udaipur's romantic lake palaces to Jaipur's regal courtyards and Jodhpur's sandstone bastions, explore our handpicked heritage wedding venues with expert planning insights from Creations by Rashi.",
+          category: 'Destination Weddings',
+          author: 'Rashi Balan',
+          authorRole: 'Founder & Creative Director',
+          date: '2026-11-20',
+          readTime: '6 min read',
+          featuredImage: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85',
+          imageAlt: 'Royal heritage palace wedding mandap illuminated at dusk in Rajasthan',
+          seo: {
+            metaTitle: '10 Best Palace Wedding Venues in Rajasthan | Creations by Rashi',
+            metaDescription: 'Discover top heritage palaces in Jaipur, Udaipur & Jodhpur for a royal destination wedding. Expert venue curation & decor by Creations by Rashi Jaipur.',
+            focusKeyword: 'destination wedding Rajasthan',
+            canonical: 'https://creationsbyrashi.in/blogs/royal-destination-wedding-venues-rajasthan.html'
+          }
+        },
+        {
+          id: 'blog-2',
+          slug: 'luxury-corporate-gala-planning-checklist',
+          title: 'The Executive Playbook: Planning a Flawless High-Profile Corporate Gala & Awards Night',
+          excerpt: "How India's leading enterprises design immersive corporate summits, annual milestones, and luxury VIP hospitality. A step-by-step masterclass by Creations by Rashi.",
+          category: 'Corporate Events',
+          author: 'Rashi Balan',
+          authorRole: 'Founder & Creative Director',
+          date: '2026-11-15',
+          readTime: '5 min read',
+          featuredImage: 'https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1600&q=85',
+          imageAlt: 'Luxury corporate gala stage with dynamic lighting and keynote amphitheatre',
+          seo: {
+            metaTitle: 'Corporate Gala & Summit Planning Guide | Creations by Rashi',
+            metaDescription: 'Plan seamless high-stakes corporate galas, award ceremonies, and summits. Production, VIP protocol, stage design, and entertainment by Creations by Rashi.',
+            focusKeyword: 'corporate event management Jaipur',
+            canonical: 'https://creationsbyrashi.in/blogs/luxury-corporate-gala-planning-checklist.html'
+          }
+        },
+        {
+          id: 'blog-3',
+          slug: 'mandap-design-and-floral-scenography-trends',
+          title: 'Floral Scenography & Mandap Architecture: 7 Timeless Trends Inspiring 2026 Celebrations',
+          excerpt: 'Explore sculptural floral arches, architectural stepwell mandaps, suspended glass chandeliers, and ethereal night lighting defining contemporary Indian luxury weddings.',
+          category: 'Decor & Styling',
+          author: 'Rashi Balan',
+          authorRole: 'Founder & Creative Director',
+          date: '2026-11-08',
+          readTime: '4 min read',
+          featuredImage: 'https://images.unsplash.com/photo-1583939003579-730e3918a45a?auto=format&fit=crop&w=1600&q=85',
+          imageAlt: 'Grand wedding mandap draped in cascading white tuberoses and warm amber lanterns',
+          seo: {
+            metaTitle: 'Mandap Design & Floral Trends 2026 | Creations by Rashi',
+            metaDescription: 'Explore top 2026 mandap design trends, architectural floral scenography, and luxury ambient lighting curated by Creations by Rashi wedding stylists.',
+            focusKeyword: 'luxury wedding decor Jaipur',
+            canonical: 'https://creationsbyrashi.in/blogs/mandap-design-and-floral-scenography-trends.html'
+          }
+        }
+      ];
+      renderAdminBlogList(adminBlogs);
+      updateBlogStats();
+    }
+
+    function updateBlogStats() {
+      const count = adminBlogs.length;
+      const statEl = document.getElementById('statBlogCount');
+      if (statEl) statEl.textContent = count;
+      const badge = document.getElementById('blogsNavBadge');
+      if (badge) badge.textContent = `${count} Posts`;
+    }
+
+    function setAdminBlogCategoryFilter(cat) {
+      activeAdminBlogCat = cat;
+      document.querySelectorAll('.admin-cat-pill').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.className = 'admin-cat-pill active px-3 py-1 rounded-md text-[11px] font-semibold bg-brand-gold text-zinc-900 transition';
+        } else {
+          btn.className = 'admin-cat-pill px-3 py-1 rounded-md text-[11px] font-medium bg-brand-charcoal text-zinc-400 border border-brand-border hover:text-white transition';
+        }
+      });
+      filterAdminBlogs();
+    }
+
+    function filterAdminBlogs() {
+      const q = (document.getElementById('adminBlogSearch')?.value || '').toLowerCase().trim();
+      const filtered = adminBlogs.filter(b => {
+        const matchCat = activeAdminBlogCat === 'all' || (b.category && b.category.toLowerCase() === activeAdminBlogCat.toLowerCase());
+        const matchQ = !q || b.title.toLowerCase().includes(q) || (b.excerpt && b.excerpt.toLowerCase().includes(q)) || (b.seo?.focusKeyword && b.seo.focusKeyword.toLowerCase().includes(q));
+        return matchCat && matchQ;
+      });
+      renderAdminBlogList(filtered);
+    }
+
+    function renderAdminBlogList(blogs) {
+      const container = document.getElementById('blogsAdminContainer');
+      if (!container) return;
+
+      if (!blogs || blogs.length === 0) {
+        container.innerHTML = `
+          <div class="text-xs text-zinc-400 p-8 text-center bg-brand-charcoal rounded-xl border border-brand-border space-y-2">
+            <i data-lucide="book-open" class="w-8 h-8 text-zinc-500 mx-auto stroke-[1.5]"></i>
+            <p class="font-semibold text-zinc-300">No blog posts found</p>
+            <p class="text-[11px] text-zinc-500">Click &ldquo;Add New Blog Post&rdquo; above to publish your first article.</p>
+          </div>
+        `;
+        lucide.createIcons();
+        return;
+      }
+
+      container.innerHTML = blogs.map(blog => {
+        const titleLen = (blog.seo?.metaTitle || blog.title || '').length;
+        const descLen = (blog.seo?.metaDescription || blog.excerpt || '').length;
+        const titleBadgeClass = titleLen >= 45 && titleLen <= 65 ? 'badge-optimal' : 'badge-warning';
+        const descBadgeClass = descLen >= 120 && descLen <= 165 ? 'badge-optimal' : 'badge-warning';
+        const postUrl = `blogs/${blog.slug}.html`;
+
+        return `
+          <div class="p-4 rounded-xl bg-brand-charcoal border border-brand-border hover:border-brand-gold/40 transition space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <img src="${blog.featuredImage || 'assets/royal-indian-wedding.jpg'}" alt="${escapeAttr(blog.imageAlt || blog.title)}" class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg object-cover border border-brand-border shrink-0" onerror="this.src='assets/royal-heritage-mandap.jpg'">
+                <div>
+                  <div class="flex flex-wrap items-center gap-2 text-[10px] uppercase font-semibold mb-1">
+                    <span class="px-2 py-0.5 rounded bg-brand-gold/20 text-brand-gold border border-brand-gold/30">${escapeHtml(blog.category || 'Article')}</span>
+                    <span class="text-zinc-500">&bull;</span>
+                    <span class="text-zinc-400">${blog.date || 'Recent'}</span>
+                    <span class="text-zinc-500">&bull;</span>
+                    <span class="text-zinc-400">${blog.readTime || '5 min read'}</span>
+                  </div>
+                  <h3 class="text-sm font-bold text-white hover:text-brand-gold transition">
+                    <a href="${postUrl}" target="_blank" class="flex items-center gap-1.5">
+                      <span>${escapeHtml(blog.title)}</span>
+                      <i data-lucide="external-link" class="w-3 h-3 text-zinc-500 inline"></i>
+                    </a>
+                  </h3>
+                  <p class="text-xs text-zinc-400 line-clamp-2 mt-1 leading-relaxed">
+                    ${escapeHtml(blog.excerpt || '')}
+                  </p>
+                </div>
+              </div>
+
+              <!-- Quick Action Buttons -->
+              <div class="flex items-center gap-1.5 shrink-0 sm:self-center">
+                <button type="button" onclick="openBlogEditor('${blog.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-brand-border flex items-center gap-1 transition" title="Edit Content & SEO">
+                  <i data-lucide="edit-2" class="w-3.5 h-3.5 text-brand-gold"></i>
+                  <span>Edit Post</span>
+                </button>
+                <button type="button" onclick="quickSeoEdit('${blog.slug}')" class="px-2.5 py-1.5 rounded-lg bg-brand-card hover:bg-brand-hover text-brand-champagne text-xs font-semibold border border-brand-border flex items-center gap-1 transition" title="Edit in Meta Tag Tab">
+                  <i data-lucide="tags" class="w-3.5 h-3.5"></i>
+                  <span>SEO Tab</span>
+                </button>
+                <button type="button" onclick="deleteBlog('${blog.id}', '${blog.slug}')" class="p-1.5 rounded-lg bg-zinc-800/80 hover:bg-rose-950/60 text-zinc-400 hover:text-rose-400 border border-brand-border transition" title="Delete Blog Post">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- SEO Health Bar for this Post -->
+            <div class="pt-2 border-t border-brand-border/60 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-zinc-500 font-medium">Focus Keyword:</span>
+                <span class="px-2 py-0.5 rounded bg-zinc-800 text-brand-gold font-mono text-[10px] border border-brand-border">
+                  ${escapeHtml(blog.seo?.focusKeyword || 'Not set')}
+                </span>
+                <span class="text-zinc-500">&bull;</span>
+                <span class="text-zinc-400">Meta Title:</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${titleBadgeClass}">${titleLen} / 60</span>
+                <span class="text-zinc-500">&bull;</span>
+                <span class="text-zinc-400">Meta Desc:</span>
+                <span class="px-1.5 py-0.2 rounded text-[10px] font-bold ${descBadgeClass}">${descLen} / 160</span>
+              </div>
+              <span class="text-emerald-400 font-semibold flex items-center gap-1">
+                <i data-lucide="check-circle-2" class="w-3 h-3"></i>
+                <span>Schema BlogPosting Active</span>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function switchBlogModalTab(tab) {
+      const contentTab = document.getElementById('modalBlogTabContent');
+      const seoTab = document.getElementById('modalBlogTabSeo');
+      const btnContent = document.getElementById('tabBtnModalContent');
+      const btnSeo = document.getElementById('tabBtnModalSeo');
+
+      if (tab === 'content') {
+        contentTab.classList.remove('hidden');
+        seoTab.classList.add('hidden');
+        btnContent.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-brand-gold text-zinc-950 transition';
+        btnSeo.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-charcoal text-zinc-300 hover:text-white border border-brand-border transition flex items-center gap-1.5';
+      } else {
+        contentTab.classList.add('hidden');
+        seoTab.classList.remove('hidden');
+        btnSeo.className = 'px-4 py-1.5 rounded-lg text-xs font-bold bg-brand-gold text-zinc-950 transition flex items-center gap-1.5';
+        btnContent.className = 'px-4 py-1.5 rounded-lg text-xs font-semibold bg-brand-charcoal text-zinc-300 hover:text-white border border-brand-border transition';
+        updateBlogSeoMetrics();
+      }
+    }
+
+    function openBlogEditor(blogId = null) {
+      editingBlogId = blogId;
+      const modal = document.getElementById('blogEditorModal');
+      const modalTitle = document.getElementById('blogEditorModalTitle');
+      const btnSave = document.getElementById('btnSaveBlogPost');
+
+      switchBlogModalTab('content');
+
+      if (blogId) {
+        const blog = adminBlogs.find(b => b.id === blogId);
+        if (blog) {
+          modalTitle.textContent = `Edit Blog: ${blog.title}`;
+          btnSave.innerHTML = '<i data-lucide="check" class="w-4 h-4"></i><span>Update Post & HTML</span>';
+
+          document.getElementById('blogInputTitle').value = blog.title || '';
+          document.getElementById('blogInputSlug').value = blog.slug || '';
+          document.getElementById('blogInputCategory').value = blog.category || 'Destination Weddings';
+          document.getElementById('blogInputAuthor').value = blog.author || 'Rashi Balan';
+          document.getElementById('blogInputAuthorRole').value = blog.authorRole || 'Founder & Creative Director';
+          document.getElementById('blogInputDate').value = blog.date || new Date().toISOString().split('T')[0];
+          document.getElementById('blogInputImage').value = blog.featuredImage || '';
+          document.getElementById('blogInputAlt').value = blog.imageAlt || '';
+          document.getElementById('blogInputExcerpt').value = blog.excerpt || '';
+          document.getElementById('blogInputContent').value = blog.content || '';
+
+          // SEO fields
+          document.getElementById('blogInputFocusKeyword').value = blog.seo?.focusKeyword || '';
+          document.getElementById('blogInputMetaTitle').value = blog.seo?.metaTitle || blog.title || '';
+          document.getElementById('blogInputMetaDescription').value = blog.seo?.metaDescription || blog.excerpt || '';
+          document.getElementById('blogInputCanonical').value = blog.seo?.canonical || `https://creationsbyrashi.in/blogs/${blog.slug}.html`;
+          document.getElementById('blogSelectRobots').value = blog.seo?.robots || 'index, follow';
+        }
+      } else {
+        modalTitle.textContent = 'Create New Blog Article & On-Page SEO';
+        btnSave.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Publish Post & Compile HTML</span>';
+
+        document.getElementById('blogInputTitle').value = '';
+        document.getElementById('blogInputSlug').value = '';
+        document.getElementById('blogInputCategory').value = 'Destination Weddings';
+        document.getElementById('blogInputAuthor').value = 'Rashi Balan';
+        document.getElementById('blogInputAuthorRole').value = 'Founder & Creative Director';
+        document.getElementById('blogInputDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('blogInputImage').value = BLOG_IMAGE_PRESETS[0].url;
+        document.getElementById('blogInputAlt').value = BLOG_IMAGE_PRESETS[0].alt;
+        document.getElementById('blogInputExcerpt').value = '';
+        document.getElementById('blogInputContent').value = '<h2>Introduction</h2>\n<p>Start your luxury event story here...</p>\n\n<h3>Key Highlights</h3>\n<ul>\n  <li>Exceptional heritage venue curation</li>\n  <li>End-to-end luxury hospitality management</li>\n</ul>';
+
+        document.getElementById('blogInputFocusKeyword').value = '';
+        document.getElementById('blogInputMetaTitle').value = '';
+        document.getElementById('blogInputMetaDescription').value = '';
+        document.getElementById('blogInputCanonical').value = '';
+        document.getElementById('blogSelectRobots').value = 'index, follow';
+      }
+
+      updateBlogCounters();
+      updateBlogSeoMetrics();
+      modal.classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeBlogEditor() {
+      document.getElementById('blogEditorModal').classList.add('hidden');
+    }
+
+    function onBlogTitleInput() {
+      const title = document.getElementById('blogInputTitle').value;
+      document.getElementById('blogTitleCounter').textContent = `${title.length} chars`;
+
+      // Auto generate slug if creating new
+      if (!editingBlogId) {
+        const slug = title.toLowerCase()
+          .replace(/[^a-z0-9\s-]/g, '')
+          .replace(/\s+/g, '-')
+          .trim();
+        document.getElementById('blogInputSlug').value = slug;
+        document.getElementById('blogInputCanonical').value = slug ? `https://creationsbyrashi.in/blogs/${slug}.html` : '';
+
+        // Auto default meta title
+        const metaTitleInput = document.getElementById('blogInputMetaTitle');
+        if (!metaTitleInput.value || metaTitleInput.dataset.autofilled === 'true') {
+          metaTitleInput.value = title ? `${title.slice(0, 42)} | Creations by Rashi` : '';
+          metaTitleInput.dataset.autofilled = 'true';
+        }
+      }
+
+      updateBlogSeoMetrics();
+    }
+
+    function onBlogExcerptInput() {
+      const excerpt = document.getElementById('blogInputExcerpt').value;
+      const metaDescInput = document.getElementById('blogInputMetaDescription');
+      if (!metaDescInput.value || metaDescInput.dataset.autofilled === 'true') {
+        metaDescInput.value = excerpt;
+        metaDescInput.dataset.autofilled = 'true';
+      }
+      updateBlogSeoMetrics();
+    }
+
+    function onBlogContentInput() {
+      updateBlogCounters();
+      updateBlogSeoMetrics();
+    }
+
+    function updateBlogCounters() {
+      const content = document.getElementById('blogInputContent').value;
+      const clean = content.replace(/<[^>]+>/g, ' ');
+      const words = clean.split(/\s+/).filter(Boolean);
+      const count = words.length;
+      const readTime = `${Math.max(1, Math.ceil(count / 200))} min read`;
+
+      document.getElementById('blogWordCountBadge').textContent = `${count} words`;
+      document.getElementById('blogReadTimeBadge').textContent = `~${readTime}`;
+    }
+
+    function applyBlogImagePreset(idx) {
+      if (BLOG_IMAGE_PRESETS[idx]) {
+        document.getElementById('blogInputImage').value = BLOG_IMAGE_PRESETS[idx].url;
+        document.getElementById('blogInputAlt').value = BLOG_IMAGE_PRESETS[idx].alt;
+        showToast(`Applied preset: ${BLOG_IMAGE_PRESETS[idx].alt.split(' ')[0]}...`, 'info');
+        updateBlogSeoMetrics();
+      }
+    }
+
+    function updateBlogImagePreview() {
+      updateBlogSeoMetrics();
+    }
+
+    function insertBlogFormat(type) {
+      const textarea = document.getElementById('blogInputContent');
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const selected = textarea.value.substring(start, end) || 'text';
+
+      let replacement = '';
+      if (type === 'h2') replacement = `<h2>${selected}</h2>\n`;
+      else if (type === 'h3') replacement = `<h3>${selected}</h3>\n`;
+      else if (type === 'b') replacement = `<strong>${selected}</strong>`;
+      else if (type === 'i') replacement = `<em>${selected}</em>`;
+      else if (type === 'quote') replacement = `<blockquote>"${selected}"</blockquote>\n`;
+      else if (type === 'ul') replacement = `<ul>\n  <li>${selected}</li>\n  <li>Item 2</li>\n</ul>\n`;
+      else if (type === 'ol') replacement = `<ol>\n  <li>${selected}</li>\n  <li>Step 2</li>\n</ol>\n`;
+      else if (type === 'callout') replacement = `<div class="p-6 rounded-2xl bg-ivory-100 border-l-4 border-terracotta my-6">\n  <h4 class="font-serif text-lg font-bold">Pro Tip</h4>\n  <p>${selected}</p>\n</div>\n`;
+
+      textarea.setRangeText(replacement, start, end, 'end');
+      textarea.focus();
+      updateBlogCounters();
+      updateBlogSeoMetrics();
+    }
+
+    function updateBlogSeoMetrics() {
+      const title = document.getElementById('blogInputTitle').value;
+      const metaTitle = document.getElementById('blogInputMetaTitle').value;
+      const metaDesc = document.getElementById('blogInputMetaDescription').value;
+      const slug = document.getElementById('blogInputSlug').value;
+      const content = document.getElementById('blogInputContent').value;
+      const alt = document.getElementById('blogInputAlt').value;
+      const focusKw = (document.getElementById('blogInputFocusKeyword').value || '').toLowerCase().trim();
+
+      // Title & Desc Badges
+      const tLen = metaTitle.length;
+      const dLen = metaDesc.length;
+      const tBadge = document.getElementById('blogMetaTitleBadge');
+      const dBadge = document.getElementById('blogMetaDescBadge');
+
+      if (tBadge) {
+        tBadge.textContent = `${tLen} / 60`;
+        tBadge.className = `px-2 py-0.5 rounded text-[10px] font-bold ${tLen >= 45 && tLen <= 65 ? 'badge-optimal' : (tLen > 65 ? 'badge-danger' : 'badge-warning')}`;
+      }
+      if (dBadge) {
+        dBadge.textContent = `${dLen} / 160`;
+        dBadge.className = `px-2 py-0.5 rounded text-[10px] font-bold ${dLen >= 120 && dLen <= 165 ? 'badge-optimal' : (dLen > 165 ? 'badge-danger' : 'badge-warning')}`;
+      }
+
+      // Live Checklist items
+      const words = content.replace(/<[^>]+>/g, ' ').split(/\s+/).filter(Boolean);
+      const isWordCountOk = words.length >= 300;
+      const isAltOk = alt.length > 5;
+
+      const hasKwInTitle = focusKw ? title.toLowerCase().includes(focusKw) : false;
+      const hasKwInMetaTitle = focusKw ? metaTitle.toLowerCase().includes(focusKw) : false;
+      const hasKwInMetaDesc = focusKw ? metaDesc.toLowerCase().includes(focusKw) : false;
+      const hasKwInSlug = focusKw ? slug.toLowerCase().includes(focusKw.replace(/\s+/g, '-')) : false;
+
+      const firstParaMatch = content.match(/<p\b[^>]*>(.*?)<\/p>/i);
+      const firstParaText = firstParaMatch ? firstParaMatch[1].toLowerCase() : content.slice(0, 300).toLowerCase();
+      const hasKwInFirstPara = focusKw ? firstParaText.includes(focusKw) : false;
+
+      const headingMatch = content.match(/<h[23]\b[^>]*>(.*?)<\/h[23]>/i);
+      const headingText = headingMatch ? headingMatch[1].toLowerCase() : '';
+      const hasKwInHeading = focusKw ? headingText.includes(focusKw) : false;
+
+      function setChk(elId, pass) {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        if (pass) {
+          el.className = 'flex items-center gap-2 text-emerald-400';
+          el.innerHTML = '<i data-lucide="check-circle" class="w-3.5 h-3.5 shrink-0"></i><span>' + el.textContent.trim() + '</span>';
+        } else {
+          el.className = 'flex items-center gap-2 text-zinc-500';
+          el.innerHTML = '<i data-lucide="circle" class="w-3.5 h-3.5 shrink-0 text-zinc-600"></i><span>' + el.textContent.trim() + '</span>';
+        }
+      }
+
+      setChk('chkPostTitle', hasKwInTitle);
+      setChk('chkMetaTitle', hasKwInMetaTitle);
+      setChk('chkMetaDesc', hasKwInMetaDesc);
+      setChk('chkSlug', hasKwInSlug);
+      setChk('chkFirstPara', hasKwInFirstPara);
+      setChk('chkHeadingH2', hasKwInHeading);
+      setChk('chkAltTag', isAltOk);
+      setChk('chkLength', isWordCountOk);
+
+      // Score tally
+      const checks = [hasKwInTitle, hasKwInMetaTitle, hasKwInMetaDesc, hasKwInSlug, hasKwInFirstPara, hasKwInHeading, isAltOk, isWordCountOk];
+      const passed = checks.filter(Boolean).length;
+      const pct = Math.round((passed / checks.length) * 100);
+      const pctEl = document.getElementById('blogSeoScorePercent');
+      const pillEl = document.getElementById('modalSeoScorePill');
+      if (pctEl) pctEl.textContent = `${pct}% Score (${passed}/${checks.length})`;
+      if (pillEl) {
+        pillEl.textContent = `${pct}% SEO`;
+        pillEl.className = `text-[10px] px-1.5 py-0.2 rounded font-bold border ${pct >= 75 ? 'bg-emerald-950 text-emerald-400 border-emerald-800/60' : 'bg-amber-950 text-amber-400 border-amber-800/60'}`;
+      }
+
+      lucide.createIcons();
+    }
+
+    async function saveBlogPost(status = 'published') {
+      const title = document.getElementById('blogInputTitle').value.trim();
+      if (!title) {
+        showToast('Please enter a blog post title.', 'warning');
+        switchBlogModalTab('content');
+        document.getElementById('blogInputTitle').focus();
+        return;
+      }
+
+      let slug = document.getElementById('blogInputSlug').value.trim();
+      if (!slug) {
+        slug = title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').trim();
+      }
+
+      const content = document.getElementById('blogInputContent').value;
+      const clean = content.replace(/<[^>]+>/g, ' ');
+      const words = clean.split(/\s+/).filter(Boolean);
+      const readTime = `${Math.max(1, Math.ceil(words.length / 200))} min read`;
+
+      const existingBlog = editingBlogId ? adminBlogs.find(b => b.id === editingBlogId) : null;
+      const blogPayload = {
+        id: editingBlogId || `blog-${Date.now()}`,
+        slug: slug,
+        title: title,
+        category: document.getElementById('blogInputCategory').value,
+        author: document.getElementById('blogInputAuthor').value || 'Rashi Balan',
+        authorRole: document.getElementById('blogInputAuthorRole').value || 'Founder & Creative Director',
+        date: document.getElementById('blogInputDate').value || new Date().toISOString().split('T')[0],
+        readTime: readTime,
+        status: status,
+        featuredImage: document.getElementById('blogInputImage').value || BLOG_IMAGE_PRESETS[0].url,
+        imageAlt: document.getElementById('blogInputAlt').value || title,
+        excerpt: document.getElementById('blogInputExcerpt').value || title,
+        tags: existingBlog?.tags || [],
+        content: content,
+        seo: {
+          metaTitle: document.getElementById('blogInputMetaTitle').value || `${title} | Creations by Rashi`,
+          metaDescription: document.getElementById('blogInputMetaDescription').value || document.getElementById('blogInputExcerpt').value || title,
+          focusKeyword: document.getElementById('blogInputFocusKeyword').value || '',
+          canonical: document.getElementById('blogInputCanonical').value || `https://creationsbyrashi.in/blogs/${slug}.html`,
+          ogImage: document.getElementById('blogInputImage').value || BLOG_IMAGE_PRESETS[0].url,
+          robots: document.getElementById('blogSelectRobots').value || 'index, follow'
+        }
+      };
+
+      const btnSave = document.getElementById('btnSaveBlogPost');
+      const origHtml = btnSave.innerHTML;
+      btnSave.disabled = true;
+      btnSave.innerHTML = '<span class="animate-spin inline-block mr-1">&bull;</span> Publishing...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/blogs/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(blogPayload)
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Successfully published: "${title}"`, 'success');
+          closeBlogEditor();
+          await loadBlogsAdmin();
+          await loadPagesList();
+          return;
+        } else {
+          showToast(`Save failed: ${json.error}`, 'error');
+        }
+      } catch (err) {
+        console.warn('API blog save failed, checking folder access:', err);
+        const existingIdx = adminBlogs.findIndex(b => b.id === blogPayload.id || b.slug === blogPayload.slug);
+        if (existingIdx >= 0) {
+          adminBlogs[existingIdx] = blogPayload;
+        } else {
+          adminBlogs.unshift(blogPayload);
+        }
+        if (projectDirHandle) {
+          await writeProjectFile('data/blogs.json', JSON.stringify(adminBlogs, null, 2));
+          showToast(`Saved "${title}" directly to data/blogs.json!`, 'success');
+        } else {
+          showToast(`Saved "${title}" in browser memory only. Start server or Connect Project Folder to save to disk.`, 'warning');
+        }
+        renderAdminBlogList(adminBlogs);
+        updateBlogStats();
+        closeBlogEditor();
+      } finally {
+        btnSave.disabled = false;
+        btnSave.innerHTML = origHtml;
+        lucide.createIcons();
+      }
+    }
+
+    async function quickSeoEdit(slug) {
+      const pageFile = `blogs/${slug}.html`;
+      const select = document.getElementById('pageSelect');
+      
+      // Ensure option exists or add it
+      let found = false;
+      for (let i = 0; i < select.options.length; i++) {
+        if (select.options[i].value === pageFile) {
+          select.selectedIndex = i;
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        const opt = document.createElement('option');
+        opt.value = pageFile;
+        opt.textContent = `${slug}.html (Blog Post)`;
+        opt.selected = true;
+        select.appendChild(opt);
+      }
+
+      currentPage = pageFile;
+      document.getElementById('dashCurrentPageName').textContent = currentPage;
+      await loadPageData(currentPage);
+      switchTab('meta');
+      showToast(`Editing SEO Meta Tags for ${pageFile}`, 'info');
+    }
+
+    async function deleteBlog(blogId, slug) {
+      if (!confirm(`Are you sure you want to delete this blog post ("${slug}")?`)) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/blogs/delete`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: blogId, slug: slug })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Deleted blog post "${slug}"`, 'info');
+          await loadBlogsAdmin();
+          await loadPagesList();
+          return;
+        }
+      } catch (err) {
+        console.warn('API delete failed, updating local state:', err);
+      }
+
+      adminBlogs = adminBlogs.filter(b => b.id !== blogId && b.slug !== slug);
+      if (projectDirHandle) {
+        await writeProjectFile('data/blogs.json', JSON.stringify(adminBlogs, null, 2));
+        showToast(`Deleted "${slug}" from data/blogs.json`, 'info');
+      } else {
+        showToast(`Removed blog post in browser memory only`, 'warning');
+      }
+      renderAdminBlogList(adminBlogs);
+      updateBlogStats();
+    }
+
+    // Load SEO data for a page from API
+    async function loadPageData(pageName) {
+      if (projectDirHandle) {
+        await loadPageFromFolder(pageName);
+        return;
+      }
+      try {
+        const res = await fetch(`${API_BASE}/api/seo?page=${encodeURIComponent(pageName)}`);
+        const json = await res.json();
+        if (json.success && json.data) {
+          currentData = json.data;
+          populateFormWithData(json.data);
+          recalculateAudit();
+          showToast(`Loaded SEO data for ${pageName}`, 'info');
+        } else {
+          showToast(`Could not load ${pageName}: ${json.error}`, 'error');
+        }
+      } catch (err) {
+        console.error('Error fetching page SEO:', err);
+        loadFallbackPageData();
+      }
+    }
+
+    // Fallback data if server is offline
+    function loadFallbackPageData() {
+      currentData = {
+        fileName: 'index.html',
+        title: 'CreationsByRashi | Top Event Management Company in Jaipur',
+        description: 'Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise. Book a consultation call now.',
+        keywords: 'Creations by Rashi, Event Management Company in Jaipur, wedding planner Jaipur, corporate event management Jaipur, destination wedding Rajasthan, luxury celebrations Jaipur, event production India',
+        canonical: 'https://creationsbyrashi.in/',
+        robots: 'index, follow',
+        author: 'Creations by Rashi Event Management',
+        themeColor: '#F7F4EF',
+        og: {
+          title: 'CreationsByRashi | Top Event Management Company in Jaipur',
+          description: 'Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise. Book a consultation call now.',
+          image: 'https://creationsbyrashi.in/assets/creations-logo.jpg',
+          url: 'https://creationsbyrashi.in/',
+          type: 'website'
+        },
+        twitter: {
+          card: 'summary_large_image',
+          title: 'CreationsByRashi | Top Event Management Company in Jaipur',
+          description: 'Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise. Book a consultation call now.',
+          image: 'https://creationsbyrashi.in/assets/creations-logo.jpg'
+        },
+        schemaJson: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "EventPlanningService",
+          "name": "Creations by Rashi",
+          "image": "https://creationsbyrashi.in/assets/creations-logo.jpg",
+          "logo": "https://creationsbyrashi.in/assets/creations-logo.jpg",
+          "description": "Everything from wedding to corporate event management, our team has got you covered. 100+ events managed, 5+ years of expertise. Book a consultation call now.",
+          "url": "https://creationsbyrashi.in/",
+          "areaServed": "India",
+          "priceRange": "$$$$",
+          "knowsAbout": ["Weddings", "Corporate Events", "Private Celebrations", "Concerts & Entertainment", "Destination Events", "Bespoke Experiences"]
+        }, null, 2),
+        images: [
+          { src: 'assets/creations-logo-gold.png', alt: 'Creations by Rashi Logo Emblem', hasAlt: true },
+          { src: 'assets/royal-heritage-mandap.jpg', alt: 'Authentic Rajasthani sunken stepwell mandap setup for a traditional royal Indian wedding', hasAlt: true },
+          { src: 'assets/royal-indian-wedding.jpg', alt: 'Royal Indian wedding ceremony with regal attire and architectural palace setting', hasAlt: true }
+        ],
+        h1Count: 1,
+        headings: [
+          { level: 'h1', text: 'Where Royal Dreams Turn Into Living Legends' },
+          { level: 'h2', text: 'Crafting Bespoke Celebrations Across India' },
+          { level: 'h2', text: 'Our Curated Services' }
+        ],
+        wordCount: 1450,
+        rawHtml: ''
+      };
+      populateFormWithData(currentData);
+      recalculateAudit();
+    }
+
+    // Populate UI inputs with data
+    function populateFormWithData(data) {
+      document.getElementById('inputMetaTitle').value = data.title || '';
+      document.getElementById('inputMetaDesc').value = data.description || '';
+      document.getElementById('inputCanonical').value = data.canonical || 'https://creationsbyrashi.in/';
+      document.getElementById('inputAuthor').value = data.author || '';
+      document.getElementById('inputThemeColor').value = data.themeColor || '#F7F4EF';
+      document.getElementById('pickerThemeColor').value = data.themeColor || '#F7F4EF';
+      
+      if (data.robots) {
+        document.getElementById('selectRobots').value = data.robots;
+      }
+
+      // Keywords
+      keywordsList = [];
+      if (data.keywords) {
+        keywordsList = data.keywords.split(',').map(k => k.trim()).filter(Boolean);
+      }
+      renderKeywordsChips();
+
+      // Social
+      document.getElementById('inputOgTitle').value = data.og?.title || data.title || '';
+      document.getElementById('inputOgDesc').value = data.og?.description || data.description || '';
+      document.getElementById('inputOgImage').value = data.og?.image || 'https://creationsbyrashi.in/assets/creations-logo.jpg';
+      
+      document.getElementById('selectTwitterCard').value = data.twitter?.card || 'summary_large_image';
+      document.getElementById('inputTwitterTitle').value = data.twitter?.title || data.title || '';
+      document.getElementById('inputTwitterDesc').value = data.twitter?.description || data.description || '';
+
+      // Schema
+      document.getElementById('textareaSchema').value = data.schemaJson || '';
+      validateSchemaLive();
+
+      // Images
+      imagesList = data.images || [];
+      renderImagesAudit();
+
+      // Headings & Content
+      document.getElementById('contentWordCount').textContent = (data.wordCount || 0).toLocaleString();
+      document.getElementById('contentReadingTime').textContent = `~${Math.max(1, Math.round((data.wordCount || 0) / 200))} min read`;
+      document.getElementById('contentHeadingTotal').textContent = `H1: ${data.h1Count || 0} | H2: ${data.h2Count || 0} | H3: ${data.h3Count || 0}`;
+      
+      const h1Status = document.getElementById('h1AuditStatusPill');
+      if (data.h1Count === 1) {
+        h1Status.className = 'text-xs px-2.5 py-1 rounded-full badge-optimal font-bold';
+        h1Status.textContent = '1 H1 Found (Pass)';
+      } else {
+        h1Status.className = 'text-xs px-2.5 py-1 rounded-full badge-danger font-bold';
+        h1Status.textContent = `${data.h1Count || 0} H1 Found (Google recommends 1)`;
+      }
+
+      renderHeadingsTree(data.headings || []);
+
+      // Trigger updates
+      onTitleChange();
+      onDescChange();
+      updateSERPPreview();
+    }
+
+    // Title input handler
+    function onTitleChange() {
+      const title = document.getElementById('inputMetaTitle').value;
+      const len = title.length;
+      const badge = document.getElementById('titleCharCountBadge');
+      badge.textContent = `${len} / 60`;
+
+      // Pixel estimation (avg ~9.5px per char in Arial 20px)
+      const approxPx = Math.round(len * 9.6);
+      document.getElementById('titlePixelWidth').textContent = `~${approxPx}px / 580px`;
+
+      if (len >= 50 && len <= 60) {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-optimal';
+      } else if (len >= 30 && len < 50) {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-warning';
+      } else if (len > 60) {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-danger';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-warning';
+      }
+
+      updateSERPPreview();
+      recalculateAudit();
+    }
+
+    // Description input handler
+    function onDescChange() {
+      const desc = document.getElementById('inputMetaDesc').value;
+      const len = desc.length;
+      const badge = document.getElementById('descCharCountBadge');
+      badge.textContent = `${len} / 160`;
+
+      if (len >= 120 && len <= 160) {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-optimal';
+      } else if ((len >= 80 && len < 120) || (len > 160 && len <= 175)) {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-warning';
+      } else {
+        badge.className = 'px-2 py-0.5 rounded text-[11px] font-bold badge-danger';
+      }
+
+      updateSERPPreview();
+      recalculateAudit();
+    }
+
+    // Live SERP & Social Preview update
+    function updateSERPPreview() {
+      const title = document.getElementById('inputMetaTitle').value || 'Creations by Rashi';
+      const desc = document.getElementById('inputMetaDesc').value || 'Luxury Event Management in Jaipur';
+      const canonical = document.getElementById('inputCanonical').value || 'https://creationsbyrashi.in/';
+      
+      const ogTitle = document.getElementById('inputOgTitle').value || title;
+      const ogDesc = document.getElementById('inputOgDesc').value || desc;
+      const ogImg = document.getElementById('inputOgImage').value || 'assets/creations-logo.jpg';
+
+      const twitterTitle = document.getElementById('inputTwitterTitle').value || title;
+      const twitterDesc = document.getElementById('inputTwitterDesc').value || desc;
+
+      // Google Desktop
+      document.getElementById('prevGoogleTitle').textContent = title;
+      document.getElementById('prevGoogleSnippet').textContent = desc;
+      document.getElementById('prevGoogleUrl').textContent = canonical;
+
+      // Google Mobile
+      document.getElementById('prevMobileTitle').textContent = title;
+      document.getElementById('prevMobileSnippet').textContent = desc;
+      document.getElementById('prevMobileUrl').textContent = canonical.replace('https://', '');
+
+      // Facebook
+      document.getElementById('prevOgTitle').textContent = ogTitle;
+      document.getElementById('prevOgSnippet').textContent = ogDesc;
+      document.getElementById('prevOgImg').src = ogImg;
+
+      // Twitter
+      document.getElementById('prevTwitterTitle').textContent = twitterTitle;
+      document.getElementById('prevTwitterSnippet').textContent = twitterDesc;
+      document.getElementById('prevTwitterImg').src = ogImg;
+    }
+
+    // Keyword chips
+    function renderKeywordsChips() {
+      const container = document.getElementById('keywordsContainer');
+      container.innerHTML = '';
+      keywordsList.forEach((kw, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs bg-brand-card text-brand-champagne border border-brand-border';
+        chip.innerHTML = `<span>${escapeHtml(kw)}</span><button type="button" onclick="removeKeyword(${idx})" class="text-zinc-500 hover:text-rose-400">&times;</button>`;
+        container.appendChild(chip);
+      });
+    }
+
+    function handleKeywordKey(e) {
+      if (e.key === 'Enter' || e.key === ',') {
+        e.preventDefault();
+        addKeywordFromInput();
+      }
+    }
+
+    function addKeywordFromInput() {
+      const input = document.getElementById('inputNewKeyword');
+      const val = input.value.trim().replace(/^,+|,+$/g, '');
+      if (val && !keywordsList.includes(val)) {
+        keywordsList.push(val);
+        input.value = '';
+        renderKeywordsChips();
+      }
+    }
+
+    function removeKeyword(idx) {
+      keywordsList.splice(idx, 1);
+      renderKeywordsChips();
+    }
+
+    function addSuggestedKeyword(kw) {
+      if (!keywordsList.includes(kw)) {
+        keywordsList.push(kw);
+        renderKeywordsChips();
+        showToast(`Added keyword: ${kw}`, 'info');
+      }
+    }
+
+    // Formula Helpers
+    function applyTitleFormula(type) {
+      const titleInput = document.getElementById('inputMetaTitle');
+      if (type === 1) {
+        titleInput.value = 'CreationsByRashi | Luxury Wedding & Event Management Jaipur';
+      } else if (type === 2) {
+        titleInput.value = 'Top Event Management Company in Jaipur | Creations by Rashi';
+      }
+      onTitleChange();
+      showToast('Title formula applied', 'info');
+    }
+
+    function applyDescTemplate(type) {
+      const descInput = document.getElementById('inputMetaDesc');
+      if (type === 1) {
+        descInput.value = 'Plan royal weddings, milestone celebrations & corporate summits with Creations by Rashi. 100+ events curated across India. Book your consultation today.';
+      } else if (type === 2) {
+        descInput.value = 'From palatial mandap decor in Rajasthan to grand corporate galas, Creations by Rashi delivers end-to-end luxury event production. Contact our team now.';
+      }
+      onDescChange();
+      showToast('Description template applied', 'info');
+    }
+
+    function setCanonicalDefault() {
+      document.getElementById('inputCanonical').value = 'https://creationsbyrashi.in/';
+      updateSERPPreview();
+    }
+
+    function syncFromMeta() {
+      const title = document.getElementById('inputMetaTitle').value;
+      const desc = document.getElementById('inputMetaDesc').value;
+      
+      document.getElementById('inputOgTitle').value = title;
+      document.getElementById('inputOgDesc').value = desc;
+      document.getElementById('inputTwitterTitle').value = title;
+      document.getElementById('inputTwitterDesc').value = desc;
+
+      updateSERPPreview();
+      showToast('Synced Social tags with core Meta tags', 'info');
+    }
+
+    // Schema Validation & Presets
+    function validateSchemaLive() {
+      const txt = document.getElementById('textareaSchema').value.trim();
+      const badge = document.getElementById('schemaValidationBadge');
+      if (!txt) {
+        badge.className = 'text-[11px] px-2 py-0.5 rounded font-semibold badge-warning';
+        badge.textContent = 'Empty Schema';
+        return;
+      }
+      try {
+        JSON.parse(txt);
+        badge.className = 'text-[11px] px-2 py-0.5 rounded font-semibold badge-optimal';
+        badge.textContent = 'Valid JSON-LD';
+      } catch (e) {
+        badge.className = 'text-[11px] px-2 py-0.5 rounded font-semibold badge-danger';
+        badge.textContent = 'JSON Syntax Error';
+      }
+      recalculateAudit();
+    }
+
+    function formatSchemaJson() {
+      const textarea = document.getElementById('textareaSchema');
+      try {
+        const parsed = JSON.parse(textarea.value);
+        textarea.value = JSON.stringify(parsed, null, 2);
+        validateSchemaLive();
+        showToast('JSON-LD schema formatted', 'info');
+      } catch (e) {
+        showToast('Cannot format: invalid JSON', 'error');
+      }
+    }
+
+    function loadSchemaTemplate(tpl) {
+      const textarea = document.getElementById('textareaSchema');
+      if (tpl === 'eventService') {
+        textarea.value = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "EventPlanningService",
+          "name": "Creations by Rashi",
+          "image": "https://creationsbyrashi.in/assets/creations-logo.jpg",
+          "logo": "https://creationsbyrashi.in/assets/creations-logo.jpg",
+          "description": document.getElementById('inputMetaDesc').value || "Luxury Event Management in Jaipur.",
+          "url": "https://creationsbyrashi.in/",
+          "areaServed": "India",
+          "priceRange": "$$$$",
+          "knowsAbout": ["Weddings", "Corporate Events", "Private Celebrations", "Concerts & Entertainment", "Destination Events", "Bespoke Experiences"]
+        }, null, 2);
+      } else if (tpl === 'localBusiness') {
+        textarea.value = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "LocalBusiness",
+          "name": "Creations by Rashi Event Management",
+          "image": "https://creationsbyrashi.in/assets/creations-logo.jpg",
+          "address": {
+            "@type": "PostalAddress",
+            "addressLocality": "Jaipur",
+            "addressRegion": "Rajasthan",
+            "addressCountry": "IN"
+          },
+          "priceRange": "$$$$",
+          "telephone": "+91-XXXXXXXXXX",
+          "url": "https://creationsbyrashi.in/"
+        }, null, 2);
+      } else if (tpl === 'faq') {
+        textarea.value = JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "What event management services does Creations by Rashi offer?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Creations by Rashi offers end-to-end event planning for luxury royal weddings, milestone celebrations, corporate summits, and concerts across Jaipur and Pan-India."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Do you handle destination weddings outside Jaipur?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Yes, we manage destination weddings across Rajasthan including Udaipur, Jodhpur, and Jaisalmer, as well as Goa and Mumbai."
+              }
+            }
+          ]
+        }, null, 2);
+      }
+      validateSchemaLive();
+      showToast(`Loaded ${tpl} structured data template`, 'info');
+    }
+
+    // Images Audit & Inline Alt Editing
+    function renderImagesAudit() {
+      const container = document.getElementById('imagesAuditList');
+      container.innerHTML = '';
+
+      let total = imagesList.length;
+      let missing = 0;
+      let optimized = 0;
+
+      imagesList.forEach((img, idx) => {
+        const isMissing = !img.alt || !img.alt.trim();
+        if (isMissing) missing++; else optimized++;
+
+        if (activeImageFilter === 'missing' && !isMissing) return;
+        if (activeImageFilter === 'optimized' && isMissing) return;
+
+        const row = document.createElement('div');
+        row.className = 'p-3 rounded-xl bg-brand-charcoal border border-brand-border flex flex-col sm:flex-row items-start sm:items-center gap-3';
+        
+        row.innerHTML = `
+          <div class="w-12 h-12 rounded-lg bg-zinc-800 overflow-hidden shrink-0 border border-brand-border flex items-center justify-center">
+            <img src="${img.src}" alt="${escapeHtml(img.alt)}" class="w-full h-full object-cover" onerror="this.src='assets/favicon.png'">
+          </div>
+          <div class="flex-1 w-full space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-mono text-zinc-400 truncate max-w-xs" title="${escapeHtml(img.src)}">${escapeHtml(img.src.split('/').pop() || img.src)}</span>
+              ${isMissing 
+                ? '<span class="text-[10px] px-2 py-0.5 rounded badge-danger font-bold">Missing Alt</span>' 
+                : '<span class="text-[10px] px-2 py-0.5 rounded badge-optimal font-bold">Optimized</span>'}
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" value="${escapeHtml(img.alt)}" oninput="updateImageAlt(${idx}, this.value)" class="flex-1 bg-brand-card text-white text-xs px-2.5 py-1.5 rounded border border-brand-border focus:border-brand-gold focus:outline-none" placeholder="Enter descriptive alt text...">
+              <button type="button" onclick="suggestAltText(${idx})" class="text-[10px] px-2 py-1 bg-zinc-800 text-zinc-300 hover:text-brand-gold rounded border border-brand-border shrink-0">
+                Suggest
+              </button>
+            </div>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      document.getElementById('countImgAll').textContent = total;
+      document.getElementById('countImgMissing').textContent = missing;
+      document.getElementById('countImgOptimized').textContent = optimized;
+      document.getElementById('navMissingAltBadge').textContent = missing > 0 ? `${missing} Missing` : 'All Alt OK';
+      document.getElementById('navMissingAltBadge').className = missing > 0 
+        ? 'ml-auto text-[10px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30'
+        : 'ml-auto text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+
+      document.getElementById('statAltCoverage').textContent = `${optimized} / ${total} (${Math.round((optimized/Math.max(1, total))*100)}%)`;
+      document.getElementById('statAltMissing').textContent = `${missing} missing`;
+    }
+
+    function filterImages(filter) {
+      activeImageFilter = filter;
+      ['All', 'Missing', 'Optimized'].forEach(f => {
+        const btn = document.getElementById(`btnImgFilter${f}`);
+        if (f.toLowerCase() === filter) {
+          btn.className = 'px-2.5 py-1 rounded bg-brand-card font-semibold text-brand-gold';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded text-zinc-400 hover:text-white';
+        }
+      });
+      renderImagesAudit();
+    }
+
+    function updateImageAlt(idx, newAlt) {
+      imagesList[idx].alt = newAlt;
+      imagesList[idx].hasAlt = Boolean(newAlt && newAlt.trim());
+      recalculateAudit();
+    }
+
+    function suggestAltText(idx) {
+      const src = imagesList[idx].src || '';
+      const baseName = src.split('/').pop().split('.')[0].replace(/[-_]/g, ' ');
+      const suggestion = `Creations by Rashi luxury event showcase — ${baseName}`;
+      imagesList[idx].alt = suggestion;
+      imagesList[idx].hasAlt = true;
+      renderImagesAudit();
+      recalculateAudit();
+      showToast('Generated descriptive alt text', 'info');
+    }
+
+    // Headings Outline Tree
+    function renderHeadingsTree(headings) {
+      const container = document.getElementById('headingsOutlineTree');
+      container.innerHTML = '';
+      if (!headings || headings.length === 0) {
+        container.innerHTML = '<span class="text-zinc-500 italic">No heading tags found</span>';
+        return;
+      }
+      headings.forEach(h => {
+        const item = document.createElement('div');
+        const indent = h.level === 'h1' ? 'pl-0 font-bold text-white' : (h.level === 'h2' ? 'pl-4 text-zinc-300' : 'pl-8 text-zinc-400');
+        const badgeColor = h.level === 'h1' ? 'bg-amber-500/20 text-amber-300' : (h.level === 'h2' ? 'bg-blue-500/20 text-blue-300' : 'bg-zinc-800 text-zinc-400');
+        item.className = `flex items-center gap-2 py-1 ${indent}`;
+        item.innerHTML = `<span class="text-[10px] px-1.5 py-0.5 rounded font-mono ${badgeColor}">${h.level.toUpperCase()}</span><span class="truncate">${escapeHtml(h.text)}</span>`;
+        container.appendChild(item);
+      });
+    }
+
+    // Technical SEO (Robots & Sitemap)
+    async function loadRobotsAndSitemap() {
+      try {
+        const rRes = await fetch(`${API_BASE}/api/robots`);
+        const rData = await rRes.json();
+        if (rData.success) document.getElementById('textareaRobotsTxt').value = rData.content;
+
+        const sRes = await fetch(`${API_BASE}/api/sitemap`);
+        const sData = await sRes.json();
+        if (sData.success) document.getElementById('textareaSitemapXml').value = sData.content;
+      } catch (err) {
+        console.warn('Could not fetch robots/sitemap:', err);
+      }
+    }
+
+    async function saveRobotsTxt() {
+      const content = document.getElementById('textareaRobotsTxt').value;
+      try {
+        const res = await fetch(`${API_BASE}/api/robots/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const json = await res.json();
+        if (json.success) showToast('robots.txt saved successfully', 'success');
+        else showToast('Failed to save robots.txt', 'error');
+      } catch (e) {
+        showToast('Error saving robots.txt', 'error');
+      }
+    }
+
+    async function saveSitemapXml() {
+      const content = document.getElementById('textareaSitemapXml').value;
+      try {
+        const res = await fetch(`${API_BASE}/api/sitemap/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ content })
+        });
+        const json = await res.json();
+        if (json.success) showToast('sitemap.xml saved successfully', 'success');
+        else showToast('Failed to save sitemap.xml', 'error');
+      } catch (e) {
+        showToast('Error saving sitemap.xml', 'error');
+      }
+    }
+
+    function updateSitemapDatesToToday() {
+      const textarea = document.getElementById('textareaSitemapXml');
+      const today = new Date().toISOString().split('T')[0];
+      textarea.value = textarea.value.replace(/<lastmod>.*?<\/lastmod>/gi, `<lastmod>${today}</lastmod>`);
+      showToast(`Updated sitemap dates to ${today}`, 'info');
+    }
+
+    function testRobotUrl() {
+      const path = document.getElementById('testRobotPath').value.trim();
+      const txt = document.getElementById('textareaRobotsTxt').value;
+      const res = document.getElementById('robotTestResult');
+      
+      const disallows = [];
+      txt.split('\n').forEach(line => {
+        const m = line.match(/^Disallow:\s*(.*)$/i);
+        if (m && m[1].trim()) disallows.push(m[1].trim());
+      });
+
+      const isBlocked = disallows.some(d => path.startsWith(d));
+      if (isBlocked) {
+        res.className = 'text-xs text-rose-400 font-semibold pt-1';
+        res.textContent = `✗ URL '${path}' is BLOCKED by robots.txt`;
+      } else {
+        res.className = 'text-xs text-emerald-400 font-semibold pt-1';
+        res.textContent = `✓ URL '${path}' is ALLOWED for search engines`;
+      }
+    }
+
+    // SEO Audit & Score Calculator
+    function recalculateAudit() {
+      let score = 0;
+      const maxScore = 100;
+      const checklist = [];
+
+      const title = document.getElementById('inputMetaTitle').value;
+      const desc = document.getElementById('inputMetaDesc').value;
+      const canonical = document.getElementById('inputCanonical').value;
+      const ogTitle = document.getElementById('inputOgTitle').value;
+      const schemaTxt = document.getElementById('textareaSchema').value;
+
+      // 1. Title length
+      if (title.length >= 50 && title.length <= 60) {
+        score += 20;
+        checklist.push({ title: 'Title Length Optimal', status: 'pass', desc: `${title.length} characters (between 50-60). Perfect.` });
+        document.getElementById('chkTitleScore').textContent = 'Pass';
+        document.getElementById('chkTitleScore').className = 'text-emerald-400 font-semibold';
+      } else if (title.length >= 30 && title.length < 50) {
+        score += 14;
+        checklist.push({ title: 'Title Slightly Short', status: 'warning', desc: `${title.length} characters. Consider expanding to ~55 characters with brand keywords.` });
+        document.getElementById('chkTitleScore').textContent = 'Warning';
+        document.getElementById('chkTitleScore').className = 'text-amber-400 font-semibold';
+      } else {
+        score += 5;
+        checklist.push({ title: 'Title Suboptimal', status: 'danger', desc: `${title.length} characters. Too short or over 60 chars.` });
+        document.getElementById('chkTitleScore').textContent = 'Suboptimal';
+        document.getElementById('chkTitleScore').className = 'text-rose-400 font-semibold';
+      }
+
+      // 2. Meta description
+      if (desc.length >= 120 && desc.length <= 160) {
+        score += 20;
+        checklist.push({ title: 'Meta Description Optimal', status: 'pass', desc: `${desc.length} characters. Clear summary with call to action.` });
+        document.getElementById('chkDescScore').textContent = 'Pass';
+        document.getElementById('chkDescScore').className = 'text-emerald-400 font-semibold';
+      } else if (desc.length >= 80 && desc.length <= 170) {
+        score += 15;
+        checklist.push({ title: 'Meta Description Acceptable', status: 'warning', desc: `${desc.length} characters. Recommended range is 120-160.` });
+        document.getElementById('chkDescScore').textContent = 'Acceptable';
+        document.getElementById('chkDescScore').className = 'text-amber-400 font-semibold';
+      } else {
+        score += 5;
+        checklist.push({ title: 'Meta Description Short/Missing', status: 'danger', desc: 'Add a detailed summary to boost click-through rate.' });
+        document.getElementById('chkDescScore').textContent = 'Needs Improvement';
+        document.getElementById('chkDescScore').className = 'text-rose-400 font-semibold';
+      }
+
+      // 3. Canonical Tag
+      if (canonical && canonical.startsWith('http')) {
+        score += 15;
+        checklist.push({ title: 'Canonical URL Specified', status: 'pass', desc: canonical });
+        document.getElementById('chkCanonicalScore').textContent = 'Pass';
+      } else {
+        checklist.push({ title: 'Canonical URL Missing', status: 'danger', desc: 'Essential to prevent duplicate content issues.' });
+        document.getElementById('chkCanonicalScore').textContent = 'Missing';
+      }
+
+      // 4. Single H1
+      const h1Count = currentData ? (currentData.h1Count || 1) : 1;
+      if (h1Count === 1) {
+        score += 15;
+        checklist.push({ title: 'Heading Hierarchy (1 H1)', status: 'pass', desc: 'Exactly 1 H1 headline present.' });
+        document.getElementById('chkH1Score').textContent = 'Pass';
+      } else {
+        score += 5;
+        checklist.push({ title: 'Multiple or Missing H1', status: 'warning', desc: `Found ${h1Count} H1 tags. Keep exactly 1 for proper semantic structure.` });
+        document.getElementById('chkH1Score').textContent = `${h1Count} H1s`;
+      }
+
+      // 5. Open Graph
+      if (ogTitle && ogTitle.trim()) {
+        score += 10;
+        checklist.push({ title: 'Open Graph Configured', status: 'pass', desc: 'Rich social media previews active.' });
+        document.getElementById('chkOgScore').textContent = 'Pass';
+      } else {
+        checklist.push({ title: 'Open Graph Incomplete', status: 'warning', desc: 'Add social title & banner image.' });
+        document.getElementById('chkOgScore').textContent = 'Warning';
+      }
+
+      // 6. Schema JSON
+      let schemaValid = false;
+      try {
+        if (schemaTxt.trim()) { JSON.parse(schemaTxt); schemaValid = true; }
+      } catch (e) {}
+
+      if (schemaValid) {
+        score += 10;
+        checklist.push({ title: 'Structured Data Valid', status: 'pass', desc: 'JSON-LD rich results active.' });
+        document.getElementById('chkSchemaScore').textContent = 'Pass';
+      } else {
+        checklist.push({ title: 'Schema.org JSON-LD Missing/Invalid', status: 'warning', desc: 'Add EventPlanningService or LocalBusiness schema.' });
+        document.getElementById('chkSchemaScore').textContent = 'Invalid';
+      }
+
+      // 7. Alt coverage
+      let missingAlt = 0;
+      let totalAlt = imagesList.length;
+      imagesList.forEach(img => { if (!img.alt || !img.alt.trim()) missingAlt++; });
+      const coverage = totalAlt > 0 ? Math.round(((totalAlt - missingAlt) / totalAlt) * 100) : 100;
+      if (coverage >= 95) {
+        score += 10;
+        checklist.push({ title: `Image Alt Coverage (${coverage}%)`, status: 'pass', desc: `${totalAlt - missingAlt} of ${totalAlt} images have descriptive text.` });
+      } else {
+        score += Math.round(coverage * 0.1);
+        checklist.push({ title: `Missing Alt Tags (${missingAlt})`, status: 'warning', desc: 'Add alt attributes to improve Google Images indexing.' });
+      }
+      document.getElementById('chkAltScore').textContent = `${coverage}%`;
+
+      // Update gauges
+      score = Math.min(100, Math.max(0, score));
+      document.getElementById('sidebarScoreVal').textContent = score;
+      document.getElementById('healthScorePercent').textContent = `${score}%`;
+      document.getElementById('healthScoreBar').style.width = `${score}%`;
+
+      const offset = 113.1 - (113.1 * (score / 100));
+      document.getElementById('sidebarScoreCircle').style.strokeDashoffset = offset;
+      
+      const label = document.getElementById('sidebarScoreLabel');
+      if (score >= 90) {
+        label.textContent = 'Excellent';
+        label.className = 'text-xs font-bold text-emerald-400';
+      } else if (score >= 70) {
+        label.textContent = 'Good';
+        label.className = 'text-xs font-bold text-amber-400';
+      } else {
+        label.textContent = 'Needs Work';
+        label.className = 'text-xs font-bold text-rose-400';
+      }
+
+      renderAuditList(checklist);
+    }
+
+    function renderAuditList(items) {
+      const container = document.getElementById('auditList');
+      container.innerHTML = '';
+      items.forEach(item => {
+        const div = document.createElement('div');
+        div.className = 'p-2.5 rounded-lg bg-brand-charcoal border border-brand-border flex items-start gap-2.5';
+        let icon = '<i data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>';
+        if (item.status === 'warning') icon = '<i data-lucide="alert-circle" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5"></i>';
+        if (item.status === 'danger') icon = '<i data-lucide="x-circle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>';
+
+        div.innerHTML = `
+          ${icon}
+          <div class="flex-1">
+            <span class="font-semibold text-zinc-200 block">${escapeHtml(item.title)}</span>
+            <span class="text-zinc-400 text-[11px] block mt-0.5">${escapeHtml(item.desc)}</span>
+          </div>
+        `;
+        container.appendChild(div);
+      });
+      lucide.createIcons();
+    }
+
+    // Save SEO Data to File via REST API
+    async function saveSeoData() {
+      const saveBtn = document.getElementById('btnSave');
+      const originalHtml = saveBtn.innerHTML;
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i><span>Saving...</span>';
+      lucide.createIcons();
+
+      const seoPayload = {
+        page: currentPage,
+        title: document.getElementById('inputMetaTitle').value.trim(),
+        description: document.getElementById('inputMetaDesc').value.trim(),
+        keywords: keywordsList.join(', '),
+        author: document.getElementById('inputAuthor').value.trim(),
+        themeColor: document.getElementById('inputThemeColor').value.trim(),
+        canonical: document.getElementById('inputCanonical').value.trim(),
+        robots: document.getElementById('selectRobots').value,
+        og: {
+          title: document.getElementById('inputOgTitle').value.trim(),
+          description: document.getElementById('inputOgDesc').value.trim(),
+          image: document.getElementById('inputOgImage').value.trim(),
+          url: document.getElementById('inputCanonical').value.trim(),
+          type: 'website'
+        },
+        twitter: {
+          card: document.getElementById('selectTwitterCard').value,
+          title: document.getElementById('inputTwitterTitle').value.trim(),
+          description: document.getElementById('inputTwitterDesc').value.trim(),
+          image: document.getElementById('inputOgImage').value.trim()
+        },
+        schemaJson: document.getElementById('textareaSchema').value.trim(),
+        images: imagesList
+      };
+
+      // Make sure rawHtml is loaded before building fullHtml
+      if (!currentData || !currentData.rawHtml) {
+        try {
+          const fetchRes = await fetch(`${API_BASE}/api/seo?page=${encodeURIComponent(currentPage)}`);
+          if (fetchRes.ok) {
+            const rawJson = await fetchRes.json();
+            if (rawJson.success && rawJson.data && rawJson.data.rawHtml) {
+              currentData = rawJson.data;
+            }
+          }
+        } catch (e) {}
+      }
+
+      // Construct full updated HTML using current rawHtml
+      if (currentData && currentData.rawHtml) {
+        seoPayload.fullHtml = applySeoToHtmlString(currentData.rawHtml, seoPayload);
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/seo/save`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(seoPayload)
+        });
+
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Saved SEO to ${currentPage} (Backup: ${json.backupFile})`, 'success');
+          // Update local rawHtml
+          if (seoPayload.fullHtml) currentData.rawHtml = seoPayload.fullHtml;
+        } else {
+          showToast(`Error: ${json.error}`, 'error');
+        }
+      } catch (err) {
+        console.warn('API save failed:', err);
+        if (projectDirHandle && currentData && currentData.rawHtml) {
+          const updatedHtml = applySeoToHtmlString(currentData.rawHtml, seoPayload);
+          await writeProjectFile(currentPage, updatedHtml);
+          currentData.rawHtml = updatedHtml;
+          showToast(`Saved SEO directly to ${currentPage}!`, 'success');
+        } else {
+          showToast('Local server offline. Run start-seo-admin.bat or click "Connect Project Folder" above.', 'error');
+          updateServerBadge(false);
+        }
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = originalHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // HTML Replacer logic that preserves 100% of indentation, styles, scripts
+    function applySeoToHtmlString(html, seo) {
+      let result = html;
+
+      // 1. Title
+      if (/<title[\s\S]*?<\/title>/i.test(result)) {
+        result = result.replace(/<title[\s\S]*?<\/title>/i, `<title>${escapeHtml(seo.title)}</title>`);
+      } else {
+        result = result.replace(/<head>/i, `<head>\n  <title>${escapeHtml(seo.title)}</title>`);
+      }
+
+      // Helper for meta tags
+      function updateMetaTag(attrName, attrValue, contentValue) {
+        if (!contentValue && contentValue !== '') return;
+        const escapedContent = escapeAttr(contentValue);
+        const r1 = new RegExp(`(<meta\\s+[^>]*?${attrName}=["']${attrValue}["'][^>]*?content=)["'][^"']*["']([^>]*>)`, 'i');
+        const r2 = new RegExp(`(<meta\\s+[^>]*?content=)["'][^"']*["']([^>]*?${attrName}=["']${attrValue}["'][^>]*>)`, 'i');
+
+        if (r1.test(result)) {
+          result = result.replace(r1, `$1"${escapedContent}"$2`);
+        } else if (r2.test(result)) {
+          result = result.replace(r2, `$1"${escapedContent}"$2`);
+        } else {
+          result = result.replace(/(<\/title>|<head>)/i, `$1\n  <meta ${attrName}="${attrValue}" content="${escapedContent}">`);
+        }
+      }
+
+      // Canonical
+      if (seo.canonical) {
+        const canRegex = /<link\s+[^>]*?rel=["']canonical["'][^>]*?>/i;
+        if (canRegex.test(result)) {
+          result = result.replace(canRegex, `<link rel="canonical" href="${escapeAttr(seo.canonical)}">`);
+        } else {
+          result = result.replace(/(<\/title>|<head>)/i, `$1\n  <link rel="canonical" href="${escapeAttr(seo.canonical)}">`);
+        }
+      }
+
+      // Meta tags
+      updateMetaTag('name', 'description', seo.description);
+      updateMetaTag('name', 'keywords', seo.keywords);
+      updateMetaTag('name', 'author', seo.author);
+      updateMetaTag('name', 'theme-color', seo.themeColor);
+      if (seo.robots) updateMetaTag('name', 'robots', seo.robots);
+
+      // Open Graph
+      updateMetaTag('property', 'og:title', seo.og?.title || seo.title);
+      updateMetaTag('property', 'og:description', seo.og?.description || seo.description);
+      updateMetaTag('property', 'og:image', seo.og?.image);
+      updateMetaTag('property', 'og:url', seo.og?.url || seo.canonical);
+      updateMetaTag('property', 'og:type', seo.og?.type || 'website');
+
+      // Twitter
+      updateMetaTag('name', 'twitter:card', seo.twitter?.card || 'summary_large_image');
+      updateMetaTag('name', 'twitter:title', seo.twitter?.title || seo.title);
+      updateMetaTag('name', 'twitter:description', seo.twitter?.description || seo.description);
+      updateMetaTag('name', 'twitter:image', seo.twitter?.image || seo.og?.image);
+
+      // Schema JSON-LD
+      if (seo.schemaJson && seo.schemaJson.trim()) {
+        const jsonLdRegex = /<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i;
+        const newJsonTag = `<script type="application/ld+json">\n  ${seo.schemaJson.trim()}\n  </script>`;
+        if (jsonLdRegex.test(result)) {
+          result = result.replace(jsonLdRegex, newJsonTag);
+        } else {
+          result = result.replace(/<\/head>/i, `  ${newJsonTag}\n</head>`);
+        }
+      }
+
+      // Update image alt attributes
+      if (Array.isArray(seo.images)) {
+        seo.images.forEach(img => {
+          if (img.src && typeof img.alt === 'string') {
+            const escapedSrc = img.src.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const imgRegex = new RegExp(`(<img\\b[^>]*?src=["']${escapedSrc}["'][^>]*?>)`, 'gi');
+            result = result.replace(imgRegex, (fullTag) => {
+              if (/alt=["'][^"']*["']/i.test(fullTag)) {
+                return fullTag.replace(/alt=["'][^"']*["']/i, `alt="${escapeAttr(img.alt)}"`);
+              } else {
+                return fullTag.replace(/<img\b/i, `<img alt="${escapeAttr(img.alt)}"`);
+              }
+            });
+          }
+        });
+      }
+
+      return result;
+    }
+
+    // Modal: Backups
+    async function openBackupsModal() {
+      const modal = document.getElementById('backupsModal');
+      modal.classList.remove('hidden');
+      const listContainer = document.getElementById('backupsListContainer');
+      listContainer.innerHTML = '<div class="text-xs text-zinc-400 p-4 text-center">Loading backup snapshots...</div>';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/backups`);
+        const json = await res.json();
+        if (json.success && json.backups && json.backups.length > 0) {
+          listContainer.innerHTML = '';
+          json.backups.forEach(b => {
+            const item = document.createElement('div');
+            item.className = 'p-3 rounded-xl bg-brand-charcoal border border-brand-border flex items-center justify-between text-xs';
+            item.innerHTML = `
+              <div>
+                <span class="font-mono font-bold text-zinc-200 block">${escapeHtml(b.fileName)}</span>
+                <span class="text-zinc-400 text-[11px] block mt-0.5">Created: ${b.created} &bull; ${(b.size / 1024).toFixed(1)} KB</span>
+              </div>
+              <button onclick="restoreBackup('${b.fileName}')" class="px-3 py-1.5 bg-amber-500/20 text-brand-gold hover:bg-amber-500/30 rounded font-semibold border border-brand-gold/30">
+                Restore
+              </button>
+            `;
+            listContainer.appendChild(item);
+          });
+        } else {
+          listContainer.innerHTML = '<div class="text-xs text-zinc-500 p-4 text-center">No backups created yet. They are created automatically on each save!</div>';
+        }
+      } catch (e) {
+        listContainer.innerHTML = '<div class="text-xs text-rose-400 p-4 text-center">Could not load backups from server.</div>';
+      }
+    }
+
+    function closeBackupsModal() {
+      document.getElementById('backupsModal').classList.add('hidden');
+    }
+
+    async function restoreBackup(backupFile) {
+      if (!confirm(`Are you sure you want to rollback to backup: ${backupFile}? Current state will also be snapshotted first.`)) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/backups/restore`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ backupFile, targetPage: currentPage })
+        });
+        const json = await res.json();
+        if (json.success) {
+          showToast(`Successfully restored from ${backupFile}`, 'success');
+          closeBackupsModal();
+          loadPageData(currentPage);
+        } else {
+          showToast(`Restore failed: ${json.error}`, 'error');
+        }
+      } catch (e) {
+        showToast('Error restoring backup', 'error');
+      }
+    }
+
+    // UI Tab Switcher
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('active', 'text-brand-gold', 'bg-brand-gold/10', 'border', 'border-brand-gold/20');
+        btn.classList.add('text-zinc-300');
+      });
+
+      const target = document.getElementById(`tab-${tabId}`);
+      if (target) target.classList.add('active');
+
+      const btn = document.querySelector(`[data-tab="${tabId}"]`);
+      if (btn) {
+        btn.classList.add('active', 'text-brand-gold', 'bg-brand-gold/10', 'border', 'border-brand-gold/20');
+        btn.classList.remove('text-zinc-300');
+      }
+    }
+
+    // Preview Switcher
+    function switchPreview(mode) {
+      document.querySelectorAll('.preview-mode').forEach(el => el.classList.add('hidden'));
+      ['google-desktop', 'google-mobile', 'facebook', 'twitter'].forEach(m => {
+        const b = document.getElementById(`prevBtn-${m}`);
+        if (m === mode) {
+          b.className = 'px-2 py-0.5 rounded bg-brand-card text-brand-gold font-bold';
+        } else {
+          b.className = 'px-2 py-0.5 rounded text-zinc-400 hover:text-white';
+        }
+      });
+      const target = document.getElementById(`preview-${mode}`);
+      if (target) target.classList.remove('hidden');
+    }
+
+    // Export Utilities
+    function downloadHtmlCopy() {
+      const fullHtml = currentData && currentData.rawHtml 
+        ? applySeoToHtmlString(currentData.rawHtml, {
+            title: document.getElementById('inputMetaTitle').value,
+            description: document.getElementById('inputMetaDesc').value,
+            keywords: keywordsList.join(', '),
+            author: document.getElementById('inputAuthor').value,
+            themeColor: document.getElementById('inputThemeColor').value,
+            canonical: document.getElementById('inputCanonical').value,
+            robots: document.getElementById('selectRobots').value,
+            og: {
+              title: document.getElementById('inputOgTitle').value,
+              description: document.getElementById('inputOgDesc').value,
+              image: document.getElementById('inputOgImage').value,
+              url: document.getElementById('inputCanonical').value
+            },
+            twitter: {
+              card: document.getElementById('selectTwitterCard').value,
+              title: document.getElementById('inputTwitterTitle').value,
+              description: document.getElementById('inputTwitterDesc').value
+            },
+            schemaJson: document.getElementById('textareaSchema').value,
+            images: imagesList
+          })
+        : '<!DOCTYPE html><html><head></head><body></body></html>';
+
+      const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = currentPage;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast(`Exported ${currentPage} download`, 'info');
+    }
+
+    function copyHeadCode() {
+      const headCode = `<!-- SEO Meta Tags -->
+<title>${escapeHtml(document.getElementById('inputMetaTitle').value)}</title>
+<meta name="description" content="${escapeAttr(document.getElementById('inputMetaDesc').value)}">
+<meta name="keywords" content="${escapeAttr(keywordsList.join(', '))}">
+<meta name="author" content="${escapeAttr(document.getElementById('inputAuthor').value)}">
+<meta name="theme-color" content="${escapeAttr(document.getElementById('inputThemeColor').value)}">
+<link rel="canonical" href="${escapeAttr(document.getElementById('inputCanonical').value)}">
+<meta name="robots" content="${escapeAttr(document.getElementById('selectRobots').value)}">
+
+<!-- Open Graph / Social -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="${escapeAttr(document.getElementById('inputCanonical').value)}">
+<meta property="og:title" content="${escapeAttr(document.getElementById('inputOgTitle').value)}">
+<meta property="og:description" content="${escapeAttr(document.getElementById('inputOgDesc').value)}">
+<meta property="og:image" content="${escapeAttr(document.getElementById('inputOgImage').value)}">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="${escapeAttr(document.getElementById('selectTwitterCard').value)}">
+<meta name="twitter:title" content="${escapeAttr(document.getElementById('inputTwitterTitle').value)}">
+<meta name="twitter:description" content="${escapeAttr(document.getElementById('inputTwitterDesc').value)}">
+<meta name="twitter:image" content="${escapeAttr(document.getElementById('inputOgImage').value)}">
+
+<!-- Structured Data -->
+<script type="application/ld+json">
+${document.getElementById('textareaSchema').value.trim()}
+<\/script>`;
+
+      navigator.clipboard.writeText(headCode).then(() => {
+        showToast('Copied SEO <head> code to clipboard', 'success');
+      }).catch(() => {
+        showToast('Could not copy to clipboard', 'error');
+      });
+    }
+
+    function openLiveSite() {
+      window.open(currentPage, '_blank');
+    }
+
+    // Toast Notifications
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      
+      let border = 'border-brand-border';
+      let icon = 'info';
+      let color = 'text-brand-champagne';
+      if (type === 'success') { border = 'border-emerald-600/50'; icon = 'check-circle-2'; color = 'text-emerald-400'; }
+      if (type === 'error') { border = 'border-rose-600/50'; icon = 'alert-triangle'; color = 'text-rose-400'; }
+      if (type === 'warning') { border = 'border-amber-600/50'; icon = 'alert-circle'; color = 'text-amber-400'; }
+
+      toast.className = `p-3.5 rounded-xl bg-brand-card/95 backdrop-blur border ${border} shadow-2xl flex items-center gap-3 text-xs max-w-sm pointer-events-auto transition transform translate-y-2 opacity-0`;
+      toast.innerHTML = `
+        <i data-lucide="${icon}" class="w-4 h-4 ${color} shrink-0"></i>
+        <span class="text-zinc-200 font-medium">${escapeHtml(message)}</span>
+      `;
+
+      container.appendChild(toast);
+      lucide.createIcons();
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 4000);
+    }
+
+    // Sanitization Helpers
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function escapeAttr(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+  </script>
+</body>
+</html>
