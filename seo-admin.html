@@ -2949,7 +2949,7 @@
       // Schema JSON-LD
       if (seo.schemaJson && seo.schemaJson.trim()) {
         const jsonLdRegex = /<script\s+type=["']application\/ld\+json["']>[\s\S]*?<\/script>/i;
-        const newJsonTag = `<script type="application/ld+json">\n  ${seo.schemaJson.trim()}\n  </script>`;
+        const newJsonTag = `<script type="application/ld+json">\n  ${seo.schemaJson.trim()}\n  <\/script>`;
         if (jsonLdRegex.test(result)) {
           result = result.replace(jsonLdRegex, newJsonTag);
         } else {
